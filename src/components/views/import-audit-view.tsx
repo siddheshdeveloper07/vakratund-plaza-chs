@@ -72,7 +72,7 @@ export function ImportAuditView() {
       </div>
 
       {/* Drag-and-Drop Uploader */}
-      <div className="surface-card p-5 space-y-4">
+      <div className="surface-card p-4 sm:p-5 space-y-4">
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -86,7 +86,7 @@ export function ImportAuditView() {
             if (f) handleFile(f);
           }}
           className={cn(
-            "flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition-colors",
+            "flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-5 sm:p-8 text-center transition-colors",
             dragging
               ? "border-[var(--brand-primary)] bg-[var(--brand-accent-soft)]"
               : "border-[var(--border-strong)] bg-[var(--bg-canvas)]"
@@ -115,7 +115,7 @@ export function ImportAuditView() {
                 if (f) handleFile(f);
               }}
             />
-            <span className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 text-xs font-medium text-white hover:bg-[var(--brand-primary-hover)]">
+            <span className="inline-flex h-10 sm:h-9 cursor-pointer items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 text-xs font-medium text-white hover:bg-[var(--brand-primary-hover)]">
               <FileSpreadsheet className="h-4 w-4" />
               {loading ? "Analyzing..." : lang === "mr" ? ".xlsx फाईल निवडा" : "Choose .xlsx File"}
             </span>
@@ -216,15 +216,41 @@ export function ImportAuditView() {
       {/* Authoritative Reconciliation Scorecard */}
       {dataset.reconciliationChecks.length > 0 && (
         <div className="surface-card overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-3.5">
+          <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 sm:px-5 py-3.5">
             <h2 className="text-sm font-semibold">
               {lang === "mr" ? "डेटा पडताळणी तपासण्या (Reconciliation Assertions)" : "Reconciliation Assertions"}
             </h2>
-            <Badge tone="clear">
+            <Badge tone="clear" className="shrink-0">
               {dataset.reconciliationChecks.filter((c) => c.passed).length} / {dataset.reconciliationChecks.length} Passed
             </Badge>
           </div>
-          <div className="overflow-x-auto">
+          {/* Mobile stacked assertions */}
+          <div className="sm:hidden divide-y divide-[var(--border-subtle)]">
+            {dataset.reconciliationChecks.map((c) => (
+              <div key={c.name} className="p-3.5 space-y-1.5 text-xs">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="font-medium text-[var(--text-primary)]">{c.name}</p>
+                  {c.passed ? (
+                    <Badge tone="clear" className="shrink-0">
+                      <CheckCircle2 className="h-3 w-3" />
+                      PASS
+                    </Badge>
+                  ) : (
+                    <Badge tone="overdue" className="shrink-0">
+                      <AlertTriangle className="h-3 w-3" />
+                      FAIL
+                    </Badge>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
+                  <div className="text-[var(--text-muted)]">Exp: {c.expected}</div>
+                  <div className="text-right">Act: {c.actual}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+          {/* Desktop table */}
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
                 <tr className="bg-[var(--bg-subtle)] border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
@@ -263,7 +289,7 @@ export function ImportAuditView() {
 
       {/* Immutable Audit Log */}
       <div className="surface-card overflow-hidden">
-        <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] px-5 py-3.5">
+        <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] px-4 sm:px-5 py-3.5">
           <History className="h-4 w-4 text-[var(--brand-primary)]" />
           <h2 className="text-sm font-semibold">
             {lang === "mr" ? "अपरिवर्तनीय ऑडिट लॉग (Audit Trail)" : "Immutable Audit Log"} ({dataset.auditLogs.length})
@@ -273,7 +299,7 @@ export function ImportAuditView() {
           {dataset.auditLogs.map((log) => {
             const isOpen = expandedAudit === log.id;
             return (
-              <div key={log.id} className="px-5 py-3">
+              <div key={log.id} className="px-4 sm:px-5 py-3">
                 <button
                   onClick={() => setExpandedAudit(isOpen ? null : log.id)}
                   className="flex w-full flex-col sm:flex-row sm:items-center justify-between gap-2 text-left text-xs cursor-pointer"
@@ -303,10 +329,10 @@ export function ImportAuditView() {
                 </button>
                 {isOpen && (
                   <div className="mt-2.5 grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px] font-mono">
-                    <pre className="rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-2.5 overflow-x-auto">
+                    <pre className="rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-2.5 overflow-auto max-h-48 whitespace-pre-wrap break-words">
                       OLD: {JSON.stringify(log.old_data, null, 2)}
                     </pre>
-                    <pre className="rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-2.5 overflow-x-auto">
+                    <pre className="rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-2.5 overflow-auto max-h-48 whitespace-pre-wrap break-words">
                       NEW: {JSON.stringify(log.new_data, null, 2)}
                     </pre>
                   </div>

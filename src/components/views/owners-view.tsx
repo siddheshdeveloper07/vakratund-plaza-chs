@@ -96,7 +96,7 @@ export function OwnersView() {
           <button
             onClick={() => setOnlyMulti((v) => !v)}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-xs font-medium border cursor-pointer",
+              "shrink-0 rounded-lg px-3 py-2 sm:py-1.5 text-xs font-medium border cursor-pointer whitespace-nowrap",
               onlyMulti
                 ? "bg-[var(--brand-primary)] text-white border-transparent"
                 : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-subtle)]"
@@ -105,13 +105,13 @@ export function OwnersView() {
             <Users className="inline h-3.5 w-3.5 mr-1" />
             {lang === "mr" ? "फक्त बहु-युनिट मालक" : "Multi-Unit Only"}
           </button>
-          <div className="relative w-64">
+          <div className="relative flex-1 min-w-[180px] sm:w-64 sm:flex-none">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={lang === "mr" ? "मालकाचे नाव शोधा..." : "Search owner name..."}
-              className="pl-8 h-8 text-xs"
+              className="pl-8 h-9 sm:h-8 text-sm sm:text-xs"
             />
           </div>
         </div>
@@ -192,7 +192,58 @@ export function OwnersView() {
               </div>
 
               {isOpen && (
-                <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 p-3 overflow-x-auto">
+                <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 p-2.5 sm:p-3">
+                  {/* Mobile stacked unit cards */}
+                  <div className="sm:hidden space-y-2">
+                    {owner.units.map((u) => (
+                      <button
+                        key={u.unit_code_norm}
+                        type="button"
+                        onClick={() => openUnitDrawer(u.unit_code_norm)}
+                        className="w-full text-left rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3 active:scale-[0.99] cursor-pointer space-y-2"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="font-bold text-sm text-[var(--text-primary)] num-tabular">
+                              {u.unit_label_mr}
+                            </span>
+                            <StatusBadge status={u.status} label={t.status[u.status]} />
+                          </div>
+                          <span
+                            className={cn(
+                              "font-bold text-sm num-tabular shrink-0",
+                              u.net_balance < 0
+                                ? "text-[var(--status-advance)]"
+                                : u.net_balance === 0
+                                ? "text-[var(--status-clear)]"
+                                : "text-[var(--status-overdue)]"
+                            )}
+                          >
+                            {formatINR(u.net_balance)}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-2 text-[11px] num-tabular text-[var(--text-muted)]">
+                          <div>
+                            <span>{lang === "mr" ? "थकबाकी" : "Arrears"}: </span>
+                            <span className="font-medium text-[var(--text-primary)]">{formatINR(u.arrears_fy22_26)}</span>
+                          </div>
+                          <div>
+                            <span>H1: </span>
+                            <span className="font-medium text-[var(--text-primary)]">{formatINR(u.demand_h1_26_27)}</span>
+                          </div>
+                          <div className="text-right">
+                            <span>{lang === "mr" ? "जमा" : "Paid"}: </span>
+                            <span className="font-medium text-[var(--status-clear)]">
+                              {u.current_year_paid > 0 ? formatINR(u.current_year_paid) : "—"}
+                            </span>
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Desktop table */}
+                  <div className="hidden sm:block overflow-x-auto">
                   <table className="w-full text-xs border-collapse">
                     <thead>
                       <tr className="text-[var(--text-muted)] border-b border-[var(--border-subtle)]">
@@ -232,6 +283,7 @@ export function OwnersView() {
                       ))}
                     </tbody>
                   </table>
+                  </div>
                 </div>
               )}
             </div>

@@ -53,8 +53,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-[100dvh] flex items-center justify-center bg-[var(--bg-canvas)] px-4">
-      <div className="w-full max-w-md surface-card p-6 sm:p-8 space-y-6">
+    <div className="min-h-[100dvh] flex items-center justify-center bg-[var(--bg-canvas)] px-4 py-8 pt-safe pb-safe">
+      <div className="w-full max-w-md surface-card p-5 sm:p-8 space-y-6">
         <div className="flex flex-col items-center text-center gap-2">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--brand-primary)] text-white shadow-sm">
             <Building2 className="h-6 w-6" />
@@ -81,11 +81,13 @@ export default function LoginPage() {
               <Input
                 id="login-email"
                 type="email"
+                autoComplete="email"
+                inputMode="email"
                 placeholder="secretary@vakratundplaza.chs"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required={configured}
-                className="pl-9"
+                className="pl-9 h-11 sm:h-10"
               />
             </div>
           </div>
@@ -97,16 +99,17 @@ export default function LoginPage() {
               <Input
                 id="login-password"
                 type="password"
+                autoComplete="current-password"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required={configured}
-                className="pl-9"
+                className="pl-9 h-11 sm:h-10"
               />
             </div>
           </div>
 
-          <Button type="submit" variant="primary" size="lg" className="w-full" disabled={loading || redirecting}>
+          <Button type="submit" variant="primary" size="lg" className="w-full h-11" disabled={loading || redirecting}>
             <ShieldCheck className="h-4 w-4" />
             {redirecting
               ? "Opening dashboard..."

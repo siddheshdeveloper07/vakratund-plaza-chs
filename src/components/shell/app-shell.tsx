@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
+import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import {
   Boxes,
@@ -17,6 +18,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  MoreHorizontal,
   PanelLeftClose,
   PanelLeftOpen,
   Printer,
@@ -63,6 +65,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [loggingOut, setLoggingOut] = useState(false);
 
   const exportUrl = `/api/export/excel?type=${unitTypeFilter}&status=${statusFilter}`;
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileMenuOpen]);
+
+  const isMoreRouteActive = ["/import", "/inventory", "/documents"].some((p) =>
+    pathname.startsWith(p)
+  );
 
   const handleLogout = async () => {
     if (loggingOut) return;
@@ -213,78 +228,137 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Mobile Slide-Over Navigation */}
-      {mobileMenuOpen && (
-        <div
-          className="no-print fixed inset-0 z-50 lg:hidden flex"
-          onClick={() => setMobileMenuOpen(false)}
-        >
-          <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-[1px]" />
-          <aside
-            className="relative z-10 flex w-72 flex-col bg-[var(--bg-card)] border-r border-[var(--border-subtle)] shadow-xl"
-            onClick={(e) => e.stopPropagation()}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <div
+            className="no-print fixed inset-0 z-50 lg:hidden flex"
+            onClick={() => setMobileMenuOpen(false)}
           >
-            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 h-16">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--brand-primary)] text-white">
-                  <Building2 className="h-4 w-4" />
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              className="fixed inset-0 bg-slate-950/45 backdrop-blur-[2px]"
+            />
+            <motion.aside
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", stiffness: 360, damping: 36 }}
+              className="relative z-10 flex h-full w-[min(296px,84vw)] flex-col bg-[var(--bg-card)] border-r border-[var(--border-subtle)] shadow-2xl pt-safe pb-safe"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 h-16 shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-primary)] text-white shadow-xs">
+                    <Building2 className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold leading-tight">{t.societyShort}</p>
+                    <p className="truncate text-[11px] text-[var(--text-muted)]">{t.roleTitle}</p>
+                  </div>
                 </div>
-                <span className="text-sm font-bold">{t.societyShort}</span>
+                <button
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+                  aria-label="Close menu"
+                >
+                  <X className="h-5 w-5" />
+                </button>
               </div>
-              <button
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-lg p-1.5 text-[var(--text-muted)]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <nav className="flex-1 space-y-1 p-3">
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const active =
-                  item.href === "/"
-                    ? pathname === "/"
-                    : pathname.startsWith(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
+              <nav className="flex-1 space-y-1 p-3 overflow-y-auto overscroll-contain">
+                {NAV_ITEMS.map((item) => {
+                  const Icon = item.icon;
+                  const active =
+                    item.href === "/"
+                      ? pathname === "/"
+                      : pathname.startsWith(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={cn(
+                        "flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition-colors min-h-[46px]",
+                        active
+                          ? "bg-[var(--brand-accent-soft)] text-[var(--brand-primary)] border border-[var(--brand-accent-border)]"
+                          : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] border border-transparent"
+                      )}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{t.nav[item.key]}</span>
+                    </Link>
+                  );
+                })}
+
+                {/* Quick Mobile Actions */}
+                <div className="mt-4 pt-3 border-t border-[var(--border-subtle)] space-y-1.5">
+                  <a
+                    href={exportUrl}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={cn(
-                      "flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium",
-                      active
-                        ? "bg-[var(--brand-accent-soft)] text-[var(--brand-primary)]"
-                        : "text-[var(--text-secondary)]"
-                    )}
+                    className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] min-h-[44px]"
                   >
-                    <Icon className="h-4 w-4" />
-                    <span>{t.nav[item.key]}</span>
-                  </Link>
-                );
-              })}
-            </nav>
-            <div className="border-t border-[var(--border-subtle)] p-3">
-              <button
-                type="button"
-                onClick={handleLogout}
-                disabled={loggingOut}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium border border-[var(--border-subtle)] text-[var(--text-secondary)] transition-colors hover:bg-[var(--status-overdue-bg)] hover:text-[var(--status-overdue)] hover:border-[var(--status-overdue-border)] disabled:opacity-50 cursor-pointer"
-              >
-                <LogOut className="h-4 w-4 shrink-0" />
-                <span>{loggingOut ? t.actions.loggingOut : t.actions.logout}</span>
-              </button>
-            </div>
-          </aside>
-        </div>
-      )}
+                    <Download className="h-4 w-4 shrink-0 text-[var(--brand-primary)]" />
+                    <span>{t.exportExcel}</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setTimeout(() => window.print(), 220);
+                    }}
+                    className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] min-h-[44px] cursor-pointer"
+                  >
+                    <Printer className="h-4 w-4 shrink-0 text-[var(--brand-primary)]" />
+                    <span>{t.printPdf}</span>
+                  </button>
+                </div>
+              </nav>
+
+              <div className="border-t border-[var(--border-subtle)] p-3 space-y-2.5 shrink-0">
+                <div className="rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-3 space-y-1">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-primary)]">
+                    {dataset.sourceMode === "SUPABASE" ? (
+                      <ShieldCheck className="h-3.5 w-3.5 text-[var(--status-clear)]" />
+                    ) : (
+                      <Database className="h-3.5 w-3.5 text-[var(--brand-primary)]" />
+                    )}
+                    <span>
+                      {dataset.sourceMode === "SUPABASE"
+                        ? "Supabase Live"
+                        : dataset.sourceMode === "EXCEL_LOCAL"
+                        ? "Excel Verified Mode"
+                        : "Demo Fallback"}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[var(--text-muted)] num-tabular">
+                    {dataset.sectionTotals.GRAND_TOTAL.unit_count} units · ₹500/mo · {t.periodBadge}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                  className="flex w-full items-center justify-center gap-2.5 rounded-xl px-3 py-3 text-sm font-medium border border-[var(--border-subtle)] text-[var(--text-secondary)] transition-colors hover:bg-[var(--status-overdue-bg)] hover:text-[var(--status-overdue)] hover:border-[var(--status-overdue-border)] disabled:opacity-50 cursor-pointer min-h-[46px]"
+                >
+                  <LogOut className="h-4 w-4 shrink-0" />
+                  <span>{loggingOut ? t.actions.loggingOut : t.actions.logout}</span>
+                </button>
+              </div>
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Sticky Top Command Bar */}
-        <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] px-4 lg:px-6 backdrop-blur-md">
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+        <header className="no-print sticky top-0 z-30 flex h-14 sm:h-16 items-center justify-between gap-2 sm:gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3 sm:px-4 lg:px-6 backdrop-blur-md pt-safe">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)]"
+              className="lg:hidden inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] active:scale-95 transition-transform cursor-pointer"
               aria-label="Open menu"
             >
               <Menu className="h-4 w-4" />
@@ -293,11 +367,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {/* Quick Fetch Command Trigger */}
             <button
               onClick={() => setCommandOpen(true)}
-              className="flex h-9 w-full max-w-md items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-left text-sm text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] cursor-pointer"
+              className="flex h-10 sm:h-9 w-full max-w-md items-center justify-between gap-2 rounded-xl sm:rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-left text-xs sm:text-sm text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] cursor-pointer min-w-0"
             >
-              <span className="flex items-center gap-2 truncate">
+              <span className="flex items-center gap-2 min-w-0">
                 <Search className="h-4 w-4 shrink-0" />
-                <span className="truncate">{t.searchPlaceholder}</span>
+                <span className="truncate sm:hidden">
+                  {lang === "mr" ? "फ्लॅट / मालक शोधा..." : "Search unit / owner..."}
+                </span>
+                <span className="truncate hidden sm:inline">{t.searchPlaceholder}</span>
               </span>
               <kbd className="hidden sm:inline-flex items-center rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
                 {t.commandHint}
@@ -325,22 +402,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Marathi / English Toggle */}
-            <div className="flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5">
+            <div className="flex items-center rounded-xl sm:rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5">
               <button
                 onClick={() => setLang("mr")}
                 className={cn(
-                  "rounded-md px-2 py-1 text-xs font-medium cursor-pointer",
+                  "rounded-lg sm:rounded-md px-2 sm:px-2.5 py-1.5 sm:py-1 text-[11px] sm:text-xs font-semibold cursor-pointer transition-colors",
                   lang === "mr"
                     ? "bg-[var(--brand-primary)] text-white"
                     : "text-[var(--text-muted)]"
                 )}
               >
-                मराठी
+                <span className="min-[390px]:hidden">मर</span>
+                <span className="hidden min-[390px]:inline">मराठी</span>
               </button>
               <button
                 onClick={() => setLang("en")}
                 className={cn(
-                  "rounded-md px-2 py-1 text-xs font-medium cursor-pointer",
+                  "rounded-lg sm:rounded-md px-2 sm:px-2.5 py-1.5 sm:py-1 text-[11px] sm:text-xs font-semibold cursor-pointer transition-colors",
                   lang === "en"
                     ? "bg-[var(--brand-primary)] text-white"
                     : "text-[var(--text-muted)]"
@@ -369,7 +447,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <button
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+              className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl sm:rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] active:scale-95 transition-all cursor-pointer"
               aria-label="Toggle theme"
             >
               {theme === "dark" ? (
@@ -383,10 +461,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Subtle Non-Supabase Source Banner */}
         {dataset.sourceMode !== "SUPABASE" && (
-          <div className="no-print border-b border-[var(--brand-accent-border)] bg-[var(--brand-accent-soft)] px-4 lg:px-6 py-1.5 text-[11px] font-medium text-[var(--brand-primary)] flex items-center justify-between gap-2">
+          <div className="no-print border-b border-[var(--brand-accent-border)] bg-[var(--brand-accent-soft)] px-3 sm:px-4 lg:px-6 py-1.5 text-[11px] font-medium text-[var(--brand-primary)] flex items-center justify-between gap-2">
             <span className="truncate">{t.sourceBanner[dataset.sourceMode]}</span>
-            <Link href="/import" className="underline underline-offset-2 shrink-0">
-              {lang === "mr" ? "पडताळणी पहा" : "View Checks"}
+            <Link href="/import" className="underline underline-offset-2 shrink-0 whitespace-nowrap font-semibold">
+              {lang === "mr" ? "पडताळणी" : "Verify"}
             </Link>
           </div>
         )}
@@ -400,14 +478,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Page Body */}
-        <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 lg:px-6 py-5 pb-24 lg:pb-8 print-full-width">
+        <main className="flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-5 main-mobile-pad print-full-width">
           {children}
         </main>
       </div>
 
-      {/* Mobile Bottom Quick Nav */}
-      <nav className="no-print fixed bottom-0 left-0 right-0 z-30 flex lg:hidden items-center justify-around border-t border-[var(--border-subtle)] bg-[var(--bg-glass)] px-1 py-1.5 backdrop-blur-md">
-        {NAV_ITEMS.slice(0, 5).map((item) => {
+      {/* Mobile Bottom Quick Nav (4 primary routes + More drawer trigger) */}
+      <nav
+        aria-label="Mobile navigation"
+        className="no-print fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 lg:hidden items-center border-t border-[var(--border-subtle)] bg-[var(--bg-glass)] px-1 pt-1.5 pb-safe backdrop-blur-lg shadow-[0_-4px_20px_-10px_rgba(15,23,42,0.12)]"
+      >
+        {NAV_ITEMS.slice(0, 4).map((item) => {
           const Icon = item.icon;
           const active =
             item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
@@ -416,15 +497,47 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-[10px] font-medium",
-                active ? "text-[var(--brand-primary)]" : "text-[var(--text-muted)]"
+                "flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 px-1 min-h-[48px] text-[10px] font-medium transition-colors active:scale-95",
+                active
+                  ? "text-[var(--brand-primary)]"
+                  : "text-[var(--text-muted)]"
               )}
             >
-              <Icon className="h-4 w-4" />
-              <span className="truncate max-w-[64px]">{t.nav[item.key]}</span>
+              <span
+                className={cn(
+                  "flex h-6 w-10 items-center justify-center rounded-full transition-colors",
+                  active && "bg-[var(--brand-accent-soft)]"
+                )}
+              >
+                <Icon className="h-[18px] w-[18px]" />
+              </span>
+              <span className="truncate max-w-full leading-tight">
+                {t.mobileNav[item.key as keyof typeof t.mobileNav]}
+              </span>
             </Link>
           );
         })}
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(true)}
+          className={cn(
+            "flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 px-1 min-h-[48px] text-[10px] font-medium transition-colors active:scale-95 cursor-pointer",
+            isMoreRouteActive
+              ? "text-[var(--brand-primary)]"
+              : "text-[var(--text-muted)]"
+          )}
+          aria-label="More menu"
+        >
+          <span
+            className={cn(
+              "flex h-6 w-10 items-center justify-center rounded-full transition-colors",
+              isMoreRouteActive && "bg-[var(--brand-accent-soft)]"
+            )}
+          >
+            <MoreHorizontal className="h-[18px] w-[18px]" />
+          </span>
+          <span className="truncate max-w-full leading-tight">{t.mobileNav.more}</span>
+        </button>
       </nav>
 
       {/* Global Overlays */}

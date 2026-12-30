@@ -112,7 +112,7 @@ export function Input({
   return (
     <input
       className={cn(
-        "flex h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent)]/40 focus-visible:border-[var(--brand-accent)] disabled:opacity-50",
+        "flex h-10 sm:h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-base sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent)]/40 focus-visible:border-[var(--brand-accent)] disabled:opacity-50",
         className
       )}
       {...props}
@@ -128,7 +128,7 @@ export function Select({
   return (
     <select
       className={cn(
-        "flex h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-sm text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent)]/40 focus-visible:border-[var(--brand-accent)]",
+        "flex h-10 sm:h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-base sm:text-sm text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent)]/40 focus-visible:border-[var(--brand-accent)]",
         className
       )}
       {...props}
@@ -145,7 +145,7 @@ export function Textarea({
   return (
     <textarea
       className={cn(
-        "flex min-h-[84px] w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent)]/40 focus-visible:border-[var(--brand-accent)]",
+        "flex min-h-[88px] w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-base sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent)]/40 focus-visible:border-[var(--brand-accent)]",
         className
       )}
       {...props}

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Noto_Sans_Devanagari } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "sonner";
@@ -28,6 +28,24 @@ export const metadata: Metadata = {
   title: "वक्रतुंड प्लाझा CHS | Secretary Command Center",
   description:
     "Authoritative society maintenance ledger, owner exposure rollup, bank passbook reconciliation, and asset inventory portal for Vakratund Plaza Co-operative Housing Society Ltd.",
+  appleWebApp: {
+    capable: true,
+    title: "वक्रतुंड CHS",
+    statusBarStyle: "default",
+  },
+  formatDetection: {
+    telephone: false,
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F8FAFC" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B1120" },
+  ],
 };
 
 export default function RootLayout({
@@ -49,7 +67,12 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           {children}
-          <Toaster position="bottom-right" richColors closeButton />
+          <Toaster
+            position="bottom-right"
+            mobileOffset={{ bottom: 84, left: 12, right: 12 }}
+            richColors
+            closeButton
+          />
         </ThemeProvider>
       </body>
     </html>

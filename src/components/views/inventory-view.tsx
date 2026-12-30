@@ -72,29 +72,29 @@ export function InventoryView() {
               : "AppSociety-parity society asset register, depreciation estimate & AMC renewal tracking"}
           </p>
         </div>
-        <Button variant="primary" size="sm" onClick={() => setShowAdd((v) => !v)}>
+        <Button variant="primary" size="md" className="h-10 sm:h-9 w-full sm:w-auto justify-center" onClick={() => setShowAdd((v) => !v)}>
           <Plus className="h-4 w-4" />
           {lang === "mr" ? "नवीन मालमत्ता जोडा" : "Add Asset"}
         </Button>
       </div>
 
       {/* KPI Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="surface-card p-4">
-          <p className="text-xs text-[var(--text-muted)]">{lang === "mr" ? "एकूण मालमत्ता" : "Total Assets"}</p>
-          <p className="mt-1 text-xl font-bold num-tabular">{inventory.length}</p>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+        <div className="surface-card p-3 sm:p-4">
+          <p className="text-[11px] sm:text-xs text-[var(--text-muted)]">{lang === "mr" ? "एकूण मालमत्ता" : "Total Assets"}</p>
+          <p className="mt-1 text-lg sm:text-xl font-bold num-tabular">{inventory.length}</p>
         </div>
-        <div className="surface-card p-4">
-          <p className="text-xs text-[var(--text-muted)]">{lang === "mr" ? "खरेदी मूल्य" : "Original Cost"}</p>
-          <p className="mt-1 text-xl font-bold num-tabular">{formatINR(totals.gross)}</p>
+        <div className="surface-card p-3 sm:p-4">
+          <p className="text-[11px] sm:text-xs text-[var(--text-muted)]">{lang === "mr" ? "खरेदी मूल्य" : "Original Cost"}</p>
+          <p className="mt-1 text-lg sm:text-xl font-bold num-tabular">{formatINR(totals.gross)}</p>
         </div>
-        <div className="surface-card p-4">
-          <p className="text-xs text-[var(--text-muted)]">{lang === "mr" ? "अंदाजित वर्तमान मूल्य" : "Depreciated Value"}</p>
-          <p className="mt-1 text-xl font-bold num-tabular text-[var(--brand-primary)]">{formatINR(totals.dep)}</p>
+        <div className="surface-card p-3 sm:p-4">
+          <p className="text-[11px] sm:text-xs text-[var(--text-muted)]">{lang === "mr" ? "अंदाजित वर्तमान मूल्य" : "Depreciated Value"}</p>
+          <p className="mt-1 text-lg sm:text-xl font-bold num-tabular text-[var(--brand-primary)]">{formatINR(totals.dep)}</p>
         </div>
-        <div className="surface-card p-4">
-          <p className="text-xs text-[var(--text-muted)]">{lang === "mr" ? "AMC / दुरुस्ती इशारे" : "AMC / Repair Alerts"}</p>
-          <p className="mt-1 text-xl font-bold num-tabular text-[var(--status-partial)]">
+        <div className="surface-card p-3 sm:p-4">
+          <p className="text-[11px] sm:text-xs text-[var(--text-muted)]">{lang === "mr" ? "AMC / दुरुस्ती इशारे" : "AMC / Repair Alerts"}</p>
+          <p className="mt-1 text-lg sm:text-xl font-bold num-tabular text-[var(--status-partial)]">
             {totals.amcSoon + totals.repairCount}
           </p>
         </div>
@@ -145,8 +145,95 @@ export function InventoryView() {
         </form>
       )}
 
-      {/* Asset Table */}
-      <div className="surface-card overflow-hidden">
+      {/* Mobile Asset Cards */}
+      <div className="md:hidden space-y-2.5">
+        {inventory.map((item) => {
+          const amcDueSoon = item.amc_renewal_date && item.amc_renewal_date <= "2027-02-01";
+          return (
+            <div key={item.id} className="surface-card p-3.5 space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-accent-soft)] text-[var(--brand-primary)]">
+                    <Boxes className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-[var(--text-primary)] leading-snug">
+                      {lang === "mr" ? item.name_mr : item.name_en}
+                    </p>
+                    <p className="text-[11px] text-[var(--text-muted)]">
+                      <span className="font-mono">{item.asset_code}</span> · {item.category}
+                    </p>
+                  </div>
+                </div>
+                <Badge
+                  tone={
+                    item.condition === "EXCELLENT" || item.condition === "GOOD"
+                      ? "clear"
+                      : item.condition === "FAIR"
+                      ? "partial"
+                      : "overdue"
+                  }
+                  className="shrink-0"
+                >
+                  {item.condition === "REPAIR_NEEDED" && <Wrench className="h-3 w-3" />}
+                  {item.condition}
+                </Badge>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-2.5 text-xs">
+                <div>
+                  <p className="text-[10px] text-[var(--text-muted)]">{lang === "mr" ? "खरेदी / वर्तमान मूल्य" : "Cost / Est. WDV"}</p>
+                  <p className="font-semibold num-tabular">{formatINR(item.purchase_cost)}</p>
+                  <p className="text-[10px] text-[var(--text-muted)] num-tabular">
+                    WDV: {formatINR(estimateDepreciatedValue(item))}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[10px] text-[var(--text-muted)]">{lang === "mr" ? "ठिकाण / AMC" : "Location / AMC"}</p>
+                  <p className="font-medium truncate">{item.location}</p>
+                  {item.amc_renewal_date ? (
+                    <p className={amcDueSoon ? "text-[10px] font-semibold text-[var(--status-partial)]" : "text-[10px] text-[var(--text-muted)]"}>
+                      AMC: {formatDate(item.amc_renewal_date, lang)}
+                    </p>
+                  ) : (
+                    <p className="text-[10px] text-[var(--text-muted)]">{item.amc_vendor}</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-0.5">
+                <span className="text-xs text-[var(--text-secondary)]">
+                  {lang === "mr" ? "साठा प्रमाण" : "Stock Quantity"}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => adjustInventoryQty(item.id, -1, "Issued")}
+                    className="h-9 w-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] inline-flex items-center justify-center hover:bg-[var(--bg-subtle)] active:scale-95 cursor-pointer"
+                    aria-label="Decrease quantity"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <span className="font-bold text-sm num-tabular w-10 text-center">
+                    {item.quantity}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => adjustInventoryQty(item.id, 1, "Restocked")}
+                    className="h-9 w-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] inline-flex items-center justify-center hover:bg-[var(--bg-subtle)] active:scale-95 cursor-pointer"
+                    aria-label="Increase quantity"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop Asset Table */}
+      <div className="hidden md:block surface-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs border-collapse">
             <thead>

@@ -186,31 +186,31 @@ export function OverviewView() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl lg:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+          <h1 className="text-lg sm:text-xl lg:text-2xl font-bold tracking-tight text-[var(--text-primary)] leading-snug">
             {dataset.societyNameMr}
           </h1>
-          <p className="mt-0.5 text-sm text-[var(--text-muted)]">
+          <p className="mt-0.5 text-xs sm:text-sm text-[var(--text-muted)]">
             {dataset.societyNameEn} · {t.periodBadge} ·{" "}
             <span className="num-tabular">{dataset.distinctOwnerCount}</span>{" "}
             {lang === "mr" ? "भिन्न मालक नोंदी" : "distinct owner records"}
           </p>
         </div>
-        <div className="no-print flex items-center gap-2">
-          <Button variant="primary" size="md" onClick={() => openPaymentModal()}>
-            <IndianRupee className="h-4 w-4" />
-            {t.actions.recordPayment}
+        <div className="no-print grid grid-cols-2 sm:flex items-center gap-2">
+          <Button variant="primary" size="md" className="h-10 sm:h-9 w-full sm:w-auto justify-center" onClick={() => openPaymentModal()}>
+            <IndianRupee className="h-4 w-4 shrink-0" />
+            <span className="truncate">{t.actions.recordPayment}</span>
           </Button>
-          <Link href="/ledger">
-            <Button variant="secondary" size="md">
-              {t.nav.ledger}
-              <ArrowRight className="h-4 w-4" />
+          <Link href="/ledger" className="w-full sm:w-auto">
+            <Button variant="secondary" size="md" className="h-10 sm:h-9 w-full sm:w-auto justify-center">
+              <span className="truncate">{t.nav.ledger}</span>
+              <ArrowRight className="h-4 w-4 shrink-0" />
             </Button>
           </Link>
         </div>
       </div>
 
       {/* 6 Executive KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-4">
         {kpis.map((kpi, idx) => {
           const Icon = kpi.icon;
           const cardInner = (
@@ -219,30 +219,35 @@ export function OverviewView() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.16, delay: idx * 0.015 }}
               className={cn(
-                "surface-card p-4 transition-colors h-full flex flex-col justify-between",
+                "surface-card p-3 sm:p-4 transition-colors h-full flex flex-col justify-between",
                 kpi.borderHover
               )}
             >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <div className={cn("flex h-9 w-9 items-center justify-center rounded-xl", kpi.accent)}>
+              <div className="flex items-start justify-between gap-1.5">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className={cn("flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl", kpi.accent)}>
                     <Icon className="h-4 w-4" />
                   </div>
-                  <p className="text-xs font-medium text-[var(--text-secondary)]">
+                  <p className="text-[11px] sm:text-xs font-medium text-[var(--text-secondary)] leading-tight line-clamp-2">
                     {kpi.title}
                   </p>
                 </div>
-                <Badge tone={kpi.badgeTone} className="num-tabular">
+                <Badge tone={kpi.badgeTone} className="hidden sm:inline-flex num-tabular shrink-0">
                   {kpi.badge}
                 </Badge>
               </div>
-              <div className="mt-4">
-                <p className="text-2xl font-bold tracking-tight text-[var(--text-primary)] num-tabular">
+              <div className="mt-3 sm:mt-4">
+                <p className="text-[17px] sm:text-2xl font-bold tracking-tight text-[var(--text-primary)] num-tabular leading-tight">
                   {kpi.value}
                 </p>
-                <p className="mt-1 text-xs text-[var(--text-muted)] num-tabular truncate">
-                  {kpi.sub}
-                </p>
+                <div className="mt-1 flex items-center justify-between gap-1">
+                  <p className="text-[10px] sm:text-xs text-[var(--text-muted)] num-tabular line-clamp-1 sm:truncate">
+                    {kpi.sub}
+                  </p>
+                  <Badge tone={kpi.badgeTone} className="sm:hidden num-tabular shrink-0 px-1.5 py-0 text-[10px]">
+                    {kpi.badge}
+                  </Badge>
+                </div>
               </div>
             </motion.div>
           );
@@ -261,9 +266,9 @@ export function OverviewView() {
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Stacked Bar Chart: FY Arrears vs Collected */}
-        <div className="surface-card p-5 lg:col-span-7 flex flex-col">
-          <div className="flex items-start justify-between gap-2 mb-4">
-            <div>
+        <div className="surface-card p-4 sm:p-5 lg:col-span-7 flex flex-col">
+          <div className="flex items-start justify-between gap-2 mb-3 sm:mb-4">
+            <div className="min-w-0">
               <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                 {t.charts.fyTitle}
               </h2>
@@ -271,26 +276,26 @@ export function OverviewView() {
                 {t.charts.fySubtitle}
               </p>
             </div>
-            <Badge tone="neutral" className="num-tabular">
+            <Badge tone="neutral" className="num-tabular shrink-0">
               ₹500 / mo
             </Badge>
           </div>
-          <div className="h-[280px] w-full">
+          <div className="h-[240px] sm:h-[280px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={fyChartData} margin={{ top: 8, right: 12, left: 4, bottom: 4 }}>
+              <BarChart data={fyChartData} margin={{ top: 8, right: 6, left: -4, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" vertical={false} />
                 <XAxis
                   dataKey="period"
-                  tick={{ fill: "var(--text-muted)", fontSize: 12 }}
+                  tick={{ fill: "var(--text-muted)", fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <YAxis
                   tickFormatter={(v) => `₹${Math.round(v / 1000)}k`}
-                  tick={{ fill: "var(--text-muted)", fontSize: 11 }}
+                  tick={{ fill: "var(--text-muted)", fontSize: 10 }}
                   axisLine={false}
                   tickLine={false}
-                  width={54}
+                  width={48}
                 />
                 <Tooltip
                   formatter={(value: number, name: string) => [
@@ -329,7 +334,7 @@ export function OverviewView() {
         </div>
 
         {/* Donut Chart: Flats vs Shops Pending Share */}
-        <div className="surface-card p-5 lg:col-span-5 flex flex-col">
+        <div className="surface-card p-4 sm:p-5 lg:col-span-5 flex flex-col">
           <div className="mb-3">
             <h2 className="text-sm font-semibold text-[var(--text-primary)]">
               {t.charts.shareTitle}
@@ -339,15 +344,15 @@ export function OverviewView() {
               {lang === "mr" ? "दुकाने" : "Shops"}: {formatINR(shopsNet)}
             </p>
           </div>
-          <div className="h-[220px] w-full">
+          <div className="h-[200px] sm:h-[220px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
                   data={shareData}
                   dataKey="value"
                   nameKey="name"
-                  innerRadius={58}
-                  outerRadius={88}
+                  innerRadius={52}
+                  outerRadius={80}
                   paddingAngle={2}
                 >
                   {shareData.map((entry) => (
@@ -393,7 +398,7 @@ export function OverviewView() {
       {/* Bottom Row: Top Multi-Unit Defaulters + Secretary Action Queue */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Top Defaulters */}
-        <div className="surface-card p-5 lg:col-span-7">
+        <div className="surface-card p-4 sm:p-5 lg:col-span-7">
           <div className="flex items-center justify-between gap-2 mb-4">
             <h2 className="text-sm font-semibold text-[var(--text-primary)]">
               {t.charts.topDefaulters}
@@ -452,7 +457,7 @@ export function OverviewView() {
         </div>
 
         {/* Secretary Action Queue */}
-        <div className="surface-card p-5 lg:col-span-5">
+        <div className="surface-card p-4 sm:p-5 lg:col-span-5">
           <div className="flex items-center justify-between gap-2 mb-4">
             <h2 className="text-sm font-semibold text-[var(--text-primary)]">
               {t.charts.actionQueue}
@@ -507,7 +512,7 @@ export function OverviewView() {
                   </button>
                   <button
                     onClick={() => toggleFlagResolved(f.id)}
-                    className="no-print shrink-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-1 text-[10px] font-medium hover:bg-[var(--bg-subtle)] cursor-pointer"
+                    className="no-print shrink-0 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 sm:py-1 text-[11px] sm:text-[10px] font-medium hover:bg-[var(--bg-subtle)] cursor-pointer active:scale-95 transition-transform"
                   >
                     {f.is_resolved ? t.actions.reopen : t.actions.resolve}
                   </button>

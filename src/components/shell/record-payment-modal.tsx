@@ -37,6 +37,15 @@ export function RecordPaymentModal() {
     }
   }, [paymentModalUnit, dataset.units]);
 
+  useEffect(() => {
+    if (!paymentModalUnit) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [paymentModalUnit]);
+
   if (!paymentModalUnit) return null;
 
   const selectedUnit = dataset.units.find((u) => u.unit_code_norm === unitCode);
@@ -64,24 +73,29 @@ export function RecordPaymentModal() {
   return (
     <AnimatePresence>
       <div
-        className="no-print fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-[2px]"
+        className="no-print fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-slate-950/45 p-0 sm:p-4 backdrop-blur-[2px]"
         onClick={closePaymentModal}
       >
         <motion.div
-          initial={{ opacity: 0, scale: 0.96, y: 10 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: 10 }}
-          transition={{ duration: 0.16 }}
+          initial={{ opacity: 0, y: 24, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 24, scale: 0.98 }}
+          transition={{ duration: 0.18 }}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-[var(--shadow-elevated)] overflow-hidden"
+          className="flex max-h-[92dvh] w-full max-w-lg flex-col rounded-t-2xl sm:rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-[var(--shadow-elevated)] overflow-hidden"
         >
-          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--brand-accent-soft)] text-[var(--brand-primary)]">
+          {/* Mobile sheet grab handle */}
+          <div className="sm:hidden flex justify-center pt-2 pb-1 shrink-0">
+            <span className="h-1 w-10 rounded-full bg-[var(--border-strong)]" />
+          </div>
+
+          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 sm:px-5 py-3.5 sm:py-4 shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-accent-soft)] text-[var(--brand-primary)]">
                 <IndianRupee className="h-4 w-4" />
               </div>
-              <div>
-                <h3 className="text-base font-bold text-[var(--text-primary)]">
+              <div className="min-w-0">
+                <h3 className="text-base font-bold text-[var(--text-primary)] truncate">
                   {receipt
                     ? lang === "mr"
                       ? "जमा पावती तयार"
@@ -90,7 +104,7 @@ export function RecordPaymentModal() {
                     ? "नवीन जमा नोंदवा"
                     : "Record New Payment"}
                 </h3>
-                <p className="text-xs text-[var(--text-muted)]">
+                <p className="text-xs text-[var(--text-muted)] truncate">
                   {lang === "mr"
                     ? "तात्काळ लेजर पुनर्गणना व ऑडिट नोंद"
                     : "Live ledger recalculation & audit trail"}
@@ -99,28 +113,29 @@ export function RecordPaymentModal() {
             </div>
             <button
               onClick={closePaymentModal}
-              className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+              aria-label="Close modal"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
           {receipt ? (
-            <div className="p-5 space-y-4">
+            <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 pb-safe space-y-4">
               <div className="rounded-xl border border-[var(--status-clear-border)] bg-[var(--status-clear-bg)] p-4">
                 <div className="flex items-center gap-2 text-[var(--status-clear)] font-semibold text-sm">
-                  <CheckCircle2 className="h-4 w-4" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
                   <span>
                     {lang === "mr" ? "वक्रतुंड प्लाझा CHS लि. — अधिकृत जमा पावती" : "Vakratund Plaza CHS Ltd. — Payment Receipt"}
                   </span>
                 </div>
-                <div className="mt-3 grid grid-cols-2 gap-y-2 text-xs">
+                <div className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-xs">
                   <span className="text-[var(--text-secondary)]">Receipt No:</span>
-                  <span className="font-mono font-semibold text-right">{receipt.receipt_no}</span>
+                  <span className="font-mono font-semibold text-right break-all">{receipt.receipt_no}</span>
                   <span className="text-[var(--text-secondary)]">Unit:</span>
                   <span className="font-semibold text-right">{receipt.unit_label_mr} ({receipt.unit_code_norm})</span>
                   <span className="text-[var(--text-secondary)]">Owner:</span>
-                  <span className="font-medium text-right">{receipt.owner_display_mr}</span>
+                  <span className="font-medium text-right break-words">{receipt.owner_display_mr}</span>
                   <span className="text-[var(--text-secondary)]">Date / Mode:</span>
                   <span className="text-right">{formatDate(receipt.payment_date, lang)} · {receipt.mode}</span>
                   <span className="text-[var(--text-secondary)] font-semibold pt-2 border-t border-[var(--status-clear-border)]">Amount Paid:</span>
@@ -129,18 +144,19 @@ export function RecordPaymentModal() {
                   </span>
                 </div>
               </div>
-              <div className="flex justify-end gap-2">
-                <Button variant="secondary" onClick={() => window.print()}>
+              <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2">
+                <Button variant="secondary" size="lg" className="sm:h-9 sm:px-3.5 sm:text-sm" onClick={() => window.print()}>
                   <Printer className="h-4 w-4" />
                   {lang === "mr" ? "पावती प्रिंट" : "Print"}
                 </Button>
-                <Button variant="primary" onClick={closePaymentModal}>
+                <Button variant="primary" size="lg" className="sm:h-9 sm:px-3.5 sm:text-sm" onClick={closePaymentModal}>
                   {lang === "mr" ? "पूर्ण" : "Done"}
                 </Button>
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="p-5 space-y-4">
+            <form onSubmit={handleSubmit} className="flex flex-1 flex-col min-h-0">
+              <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="pay-unit">{lang === "mr" ? "फ्लॅट / दुकान निवडा" : "Select Unit"}</Label>
                 <Select
@@ -167,12 +183,13 @@ export function RecordPaymentModal() {
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="pay-amount">{lang === "mr" ? "रक्कम (₹)" : "Amount (₹)"}</Label>
                   <Input
                     id="pay-amount"
                     type="number"
+                    inputMode="numeric"
                     min="1"
                     step="1"
                     required
@@ -193,7 +210,7 @@ export function RecordPaymentModal() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="pay-mode">{lang === "mr" ? "माध्यम" : "Payment Mode"}</Label>
                   <Select
@@ -226,7 +243,7 @@ export function RecordPaymentModal() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="pay-receipt">{lang === "mr" ? "पावती क्रमांक" : "Receipt No."}</Label>
                   <Input
@@ -257,12 +274,13 @@ export function RecordPaymentModal() {
                   onChange={(e) => setRemarks(e.target.value)}
                 />
               </div>
+              </div>
 
-              <div className="flex justify-end gap-2 pt-2">
-                <Button type="button" variant="secondary" onClick={closePaymentModal}>
+              <div className="shrink-0 grid grid-cols-2 sm:flex sm:justify-end gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 sm:px-5 pt-3 pb-safe sm:py-3.5">
+                <Button type="button" variant="secondary" size="lg" className="sm:h-9 sm:px-3.5 sm:text-sm" onClick={closePaymentModal}>
                   {lang === "mr" ? "रद्द करा" : "Cancel"}
                 </Button>
-                <Button type="submit" variant="primary" disabled={submitting}>
+                <Button type="submit" variant="primary" size="lg" className="sm:h-9 sm:px-3.5 sm:text-sm" disabled={submitting}>
                   {submitting
                     ? lang === "mr"
                       ? "जतन होत आहे..."

@@ -70,7 +70,7 @@ export function CollectionsView() {
               : "Receipt management and bank passbook reconciliation (C94 snapshot)"}
           </p>
         </div>
-        <Button variant="primary" size="md" onClick={() => openPaymentModal()}>
+        <Button variant="primary" size="md" className="h-10 sm:h-9 w-full sm:w-auto justify-center" onClick={() => openPaymentModal()}>
           <IndianRupee className="h-4 w-4" />
           {t.actions.recordPayment}
         </Button>
@@ -78,7 +78,7 @@ export function CollectionsView() {
 
       {/* Passbook Reconciliation Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="surface-card p-5 lg:col-span-7 space-y-4">
+        <div className="surface-card p-4 sm:p-5 lg:col-span-7 space-y-4">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--brand-accent-soft)] text-[var(--brand-primary)]">
@@ -148,12 +148,12 @@ export function CollectionsView() {
         </div>
 
         {/* Add Reconciliation Adjustment Form */}
-        <div className="surface-card p-5 lg:col-span-5">
+        <div className="surface-card p-4 sm:p-5 lg:col-span-5">
           <h2 className="text-sm font-semibold mb-3">
             {lang === "mr" ? "तफावत समायोजन नोंद जोडा" : "Add Passbook Adjustment"}
           </h2>
           <form onSubmit={handleAddAdj} className="space-y-3">
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2.5">
               <div className="space-y-1">
                 <Label>{lang === "mr" ? "प्रकार" : "Type"}</Label>
                 <Select
@@ -171,6 +171,7 @@ export function CollectionsView() {
                 <Label>{lang === "mr" ? "रक्कम (₹)" : "Amount (₹)"}</Label>
                 <Input
                   type="number"
+                  inputMode="numeric"
                   placeholder="e.g. 5000"
                   value={adjAmount}
                   onChange={(e) => setAdjAmount(e.target.value)}
@@ -188,7 +189,7 @@ export function CollectionsView() {
                 required
               />
             </div>
-            <Button type="submit" variant="secondary" size="sm" className="w-full">
+            <Button type="submit" variant="secondary" size="md" className="w-full h-10 sm:h-9">
               <Plus className="h-3.5 w-3.5" />
               {lang === "mr" ? "समायोजन जोडा" : "Add Adjustment"}
             </Button>
@@ -217,11 +218,11 @@ export function CollectionsView() {
           <h2 className="text-sm font-semibold">
             {lang === "mr" ? "पावत्या व जमा नोंदवही" : "Receipts & Collections Register"} ({filteredPayments.length})
           </h2>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <button
               onClick={() => setShowOpening((v) => !v)}
               className={cn(
-                "rounded-lg border px-2.5 py-1 text-xs font-medium cursor-pointer",
+                "rounded-lg border px-2.5 py-2 sm:py-1 text-xs font-medium cursor-pointer",
                 showOpening
                   ? "bg-[var(--brand-primary)] text-white border-transparent"
                   : "bg-[var(--bg-canvas)] text-[var(--text-secondary)] border-[var(--border-subtle)]"
@@ -229,18 +230,57 @@ export function CollectionsView() {
             >
               {lang === "mr" ? "FY22–26 ओपनिंग क्रेडिट्स दाखवा" : "Include FY22–26 Opening Credits"}
             </button>
-            <div className="relative w-56">
+            <div className="relative flex-1 min-w-[160px] sm:w-56 sm:flex-none">
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Receipt / Unit / Owner"
-                className="pl-8 h-8 text-xs"
+                className="pl-8 h-9 sm:h-8 text-sm sm:text-xs"
               />
             </div>
           </div>
         </div>
-        <div className="overflow-x-auto">
+
+        {/* Mobile Receipt Card List */}
+        <div className="md:hidden divide-y divide-[var(--border-subtle)]">
+          {filteredPayments.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => openUnitDrawer(p.unit_code_norm)}
+              className="w-full text-left p-3.5 active:bg-[var(--brand-accent-soft)]/50 cursor-pointer space-y-1.5"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-bold text-sm num-tabular text-[var(--text-primary)]">
+                      {p.unit_label_mr}
+                    </span>
+                    <Badge tone={p.is_opening_import ? "neutral" : "clear"}>
+                      {p.mode}
+                    </Badge>
+                  </div>
+                  <p className="mt-0.5 text-xs text-[var(--text-secondary)] truncate">
+                    {p.owner_display_mr}
+                  </p>
+                </div>
+                <span className="font-bold text-sm num-tabular text-[var(--status-clear)] shrink-0">
+                  {formatINR(p.amount)}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-[var(--text-muted)]">
+                <span className="font-mono">{p.receipt_no}</span>
+                <span>
+                  {formatDate(p.payment_date, lang)} · {p.billing_period_code || "ADVANCE"}
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-xs border-collapse">
             <thead>
               <tr className="border-b border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">

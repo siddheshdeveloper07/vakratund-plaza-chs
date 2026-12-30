@@ -27,6 +27,15 @@ export function CommandPalette() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [commandOpen, setCommandOpen]);
 
+  useEffect(() => {
+    if (!commandOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [commandOpen]);
+
   const matchingUnits = useMemo(() => {
     if (!query.trim()) return dataset.units.slice(0, 12);
     return dataset.units.filter((u) => matchesUnitSearch(query, u)).slice(0, 18);
@@ -44,7 +53,7 @@ export function CommandPalette() {
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-start justify-center bg-slate-950/45 pt-[12vh] px-4 backdrop-blur-[2px]"
+      className="no-print fixed inset-0 z-50 flex items-start justify-center bg-slate-950/45 pt-3 sm:pt-[12vh] px-2.5 sm:px-4 backdrop-blur-[2px] pt-safe"
       onClick={() => setCommandOpen(false)}
     >
       <div
@@ -52,7 +61,7 @@ export function CommandPalette() {
         onClick={(e) => e.stopPropagation()}
       >
         <Command shouldFilter={false} className="flex flex-col">
-          <div className="flex items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-3">
+          <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] px-3.5 sm:px-4 py-2.5 sm:py-3">
             <Search className="h-4 w-4 text-[var(--text-muted)] shrink-0" />
             <Command.Input
               autoFocus
@@ -60,21 +69,21 @@ export function CommandPalette() {
               onValueChange={setQuery}
               placeholder={
                 lang === "mr"
-                  ? "फ्लॅट, दुकान किंवा मालक शोधा... (201, २०१, du/27, दु/२७, 105f, राणे)"
-                  : "Search flat, shop or owner... (201, २०१, du/27, दु/२७, 105f, Rane)"
+                  ? "फ्लॅट, दुकान किंवा मालक शोधा... (201, दु/२७, राणे)"
+                  : "Search flat, shop or owner... (201, दु/२७, Rane)"
               }
-              className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none"
+              className="w-full bg-transparent text-base sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none"
             />
             <button
               onClick={() => setCommandOpen(false)}
-              className="rounded-md p-1 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] cursor-pointer"
               aria-label="Close search"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          <Command.List className="max-h-[420px] overflow-y-auto p-2 ledger-scroll">
+          <Command.List className="max-h-[calc(100dvh-9rem)] sm:max-h-[420px] overflow-y-auto overscroll-contain p-2 ledger-scroll">
             {matchingUnits.length === 0 && matchingOwners.length === 0 && (
               <div className="py-10 text-center text-sm text-[var(--text-muted)]">
                 {lang === "mr" ? "कोणतेही जुळणारे युनिट सापडले नाही" : "No matching units or owners found"}
@@ -122,10 +131,9 @@ export function CommandPalette() {
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2.5 shrink-0">
-                      <StatusBadge status={u.status} label={t.status[u.status]} />
+                    <div className="flex flex-col items-end sm:flex-row sm:items-center gap-1 sm:gap-2.5 shrink-0">
                       <span
-                        className={`font-semibold text-sm num-tabular w-24 text-right ${
+                        className={`font-semibold text-sm num-tabular sm:w-24 text-right sm:order-2 ${
                           u.net_balance < 0
                             ? "text-[var(--status-advance)]"
                             : u.net_balance === 0
@@ -137,6 +145,9 @@ export function CommandPalette() {
                       >
                         {formatINR(u.net_balance)}
                       </span>
+                      <div className="sm:order-1">
+                        <StatusBadge status={u.status} label={t.status[u.status]} />
+                      </div>
                     </div>
                   </Command.Item>
                 ))}
@@ -213,7 +224,7 @@ export function CommandPalette() {
             </Command.Group>
           </Command.List>
 
-          <div className="flex items-center justify-between border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 px-4 py-2 text-[11px] text-[var(--text-muted)]">
+          <div className="hidden sm:flex items-center justify-between border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 px-4 py-2 text-[11px] text-[var(--text-muted)]">
             <span>
               {lang === "mr"
                 ? "देवनागरी व इंग्रजी दोन्ही अंक समर्थित (उदा. 201 / २०१ / du/27 / दु/२७)"

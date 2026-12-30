@@ -12,19 +12,19 @@ export default function DashboardLoading() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-4">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="surface-card p-4 space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="h-9 w-9 rounded-xl bg-[var(--bg-subtle)]" />
-                <div className="h-3.5 w-24 rounded bg-[var(--bg-subtle)]" />
+          <div key={i} className="surface-card p-3 sm:p-4 space-y-3 sm:space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 rounded-xl bg-[var(--bg-subtle)]" />
+                <div className="h-3.5 w-16 sm:w-24 rounded bg-[var(--bg-subtle)]" />
               </div>
-              <div className="h-5 w-14 rounded-md bg-[var(--bg-subtle)]" />
+              <div className="hidden sm:block h-5 w-14 rounded-md bg-[var(--bg-subtle)]" />
             </div>
             <div className="space-y-2">
-              <div className="h-7 w-32 rounded bg-[var(--bg-subtle)]" />
-              <div className="h-3 w-44 rounded bg-[var(--bg-subtle)]" />
+              <div className="h-6 sm:h-7 w-24 sm:w-32 rounded bg-[var(--bg-subtle)]" />
+              <div className="h-3 w-full max-w-[140px] sm:max-w-[176px] rounded bg-[var(--bg-subtle)]" />
             </div>
           </div>
         ))}

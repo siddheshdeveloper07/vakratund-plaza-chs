@@ -71,15 +71,15 @@ export function UnitDetailPageView({ code }: { code: string }) {
         </div>
       </div>
 
-      <div className="surface-card p-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
+      <div className="surface-card p-4 sm:p-6 space-y-5 sm:space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-[var(--border-subtle)] pb-4 sm:pb-5">
           <div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-bold num-tabular">{unit.unit_label_mr}</h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl sm:text-2xl font-bold num-tabular">{unit.unit_label_mr}</h1>
               <Badge tone="neutral" className="font-mono">{unit.unit_code_norm}</Badge>
               <StatusBadge status={unit.status} label={t.status[unit.status]} />
             </div>
-            <p className="mt-1 text-base font-medium text-[var(--text-secondary)]">
+            <p className="mt-1 text-sm sm:text-base font-medium text-[var(--text-secondary)]">
               {unit.primary_owner_display_mr}
             </p>
             <p className="text-xs text-[var(--text-muted)] mt-0.5">
@@ -91,7 +91,7 @@ export function UnitDetailPageView({ code }: { code: string }) {
               {lang === "mr" ? "निव्वळ बाकी (३० सप्टें २०२६)" : "Net Balance (30 Sep 2026)"}
             </p>
             <p
-              className={`text-3xl font-bold num-tabular ${
+              className={`text-2xl sm:text-3xl font-bold num-tabular ${
                 unit.net_balance < 0
                   ? "text-[var(--status-advance)]"
                   : unit.net_balance === 0
@@ -104,7 +104,42 @@ export function UnitDetailPageView({ code }: { code: string }) {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile stacked FY breakdown cards */}
+        <div className="sm:hidden space-y-2">
+          {[
+            { name: "FY 2022–23 (Jul 22 – Mar 23)", d: unit.demand_fy22_23, p: unit.paid_fy22_23, a: unit.arrears_fy22_23 },
+            { name: "FY 2023–24", d: unit.demand_fy23_24, p: unit.paid_fy23_24, a: unit.arrears_fy23_24 },
+            { name: "FY 2024–25", d: unit.demand_fy24_25, p: unit.paid_fy24_25, a: unit.arrears_fy24_25 },
+            { name: "FY 2025–26", d: unit.demand_fy25_26, p: unit.paid_fy25_26, a: unit.arrears_fy25_26 },
+            { name: "H1 2026–27 (Apr – Sep 26)", d: unit.demand_h1_26_27, p: unit.current_year_paid, a: unit.demand_h1_26_27 - unit.current_year_paid },
+          ].map((r) => (
+            <div key={r.name} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 space-y-1.5 text-xs num-tabular">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-[var(--text-primary)]">{r.name}</span>
+                <span className={`font-bold ${r.a > 0 ? "text-[var(--status-overdue)]" : "text-[var(--status-clear)]"}`}>
+                  {formatINR(r.a)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+                <span>Demand: {formatINR(r.d)}</span>
+                <span className="text-[var(--status-clear)]">Paid: {formatINR(r.p)}</span>
+              </div>
+            </div>
+          ))}
+          <div className="rounded-xl bg-[var(--brand-primary)] text-white p-3.5 text-xs num-tabular space-y-1">
+            <div className="flex justify-between font-bold text-sm">
+              <span>Grand Total</span>
+              <span>{formatINR(unit.net_balance)}</span>
+            </div>
+            <div className="flex justify-between opacity-85 text-[11px]">
+              <span>Billed: {formatINR(unit.gross_billed)}</span>
+              <span>Paid: {formatINR(unit.total_paid)}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop FY table */}
+        <div className="hidden sm:block overflow-x-auto">
           <table className="w-full text-sm border-collapse">
             <thead>
               <tr className="border-b border-[var(--border-strong)] bg-[var(--bg-subtle)] text-xs text-[var(--text-secondary)]">

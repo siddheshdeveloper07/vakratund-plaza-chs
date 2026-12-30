@@ -87,6 +87,13 @@ export const DICTIONARY = {
       inventory: "साहित्य व मालमत्ता",
       docs: "सूचना व दस्तऐवज",
     },
+    mobileNav: {
+      overview: "आढावा",
+      ledger: "यादी",
+      owners: "मालक",
+      collections: "जमा",
+      more: "अधिक",
+    },
     filters: {
       all: "सर्व",
       flats: "फ्लॅट्स",
@@ -182,6 +189,13 @@ export const DICTIONARY = {
       importAudit: "Import & Audit Log",
       inventory: "Inventory & Assets",
       docs: "Notices & Docs",
+    },
+    mobileNav: {
+      overview: "Home",
+      ledger: "Ledger",
+      owners: "Owners",
+      collections: "Payments",
+      more: "More",
     },
     filters: {
       all: "All",

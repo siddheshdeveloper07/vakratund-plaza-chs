@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -38,6 +38,15 @@ export function UnitDetailDrawer() {
     () => dataset.units.find((u) => u.unit_code_norm === selectedUnitCode) || null,
     [dataset.units, selectedUnitCode]
   );
+
+  useEffect(() => {
+    if (!unit) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [unit]);
 
   const unitPayments = useMemo(
     () =>
@@ -118,46 +127,46 @@ export function UnitDetailDrawer() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", stiffness: 320, damping: 32 }}
-            className="relative z-10 flex h-full w-full max-w-xl flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-[var(--shadow-elevated)]"
+            className="relative z-10 flex h-full w-full max-w-xl flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-[var(--shadow-elevated)] pt-safe"
           >
             {/* Header */}
-            <div className="flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-4">
-              <div className="flex items-start gap-3 min-w-0">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-accent-soft)] text-[var(--brand-primary)] border border-[var(--brand-accent-border)]">
+            <div className="flex items-start justify-between gap-2.5 border-b border-[var(--border-subtle)] px-4 sm:px-5 py-3.5 sm:py-4 shrink-0">
+              <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
+                <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-accent-soft)] text-[var(--brand-primary)] border border-[var(--brand-accent-border)]">
                   {unit.unit_type === "FLAT" ? (
-                    <Building2 className="h-5 w-5" />
+                    <Building2 className="h-4 w-4 sm:h-5 sm:w-5" />
                   ) : (
-                    <Store className="h-5 w-5" />
+                    <Store className="h-4 w-4 sm:h-5 sm:w-5" />
                   )}
                 </div>
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-lg font-bold text-[var(--text-primary)] num-tabular">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <h2 className="text-base sm:text-lg font-bold text-[var(--text-primary)] num-tabular">
                       {unit.unit_label_mr}
                     </h2>
-                    <span className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                    <span className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[10px] sm:text-[11px] text-[var(--text-muted)]">
                       {unit.unit_code_norm}
                     </span>
                     <StatusBadge status={unit.status} label={t.status[unit.status]} />
                   </div>
-                  <p className="mt-0.5 text-sm font-medium text-[var(--text-secondary)] leading-snug">
+                  <p className="mt-0.5 text-xs sm:text-sm font-medium text-[var(--text-secondary)] leading-snug">
                     {unit.primary_owner_display_mr}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex items-center gap-1 shrink-0">
                 <Link
                   href={`/units/${encodeURIComponent(unit.unit_code_norm)}`}
                   onClick={closeUnitDrawer}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+                  className="inline-flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
                   title="Open full page"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
                 </Link>
                 <button
                   onClick={closeUnitDrawer}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
+                  className="inline-flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] cursor-pointer"
                   aria-label="Close drawer"
                 >
                   <X className="h-4 w-4" />
@@ -166,28 +175,28 @@ export function UnitDetailDrawer() {
             </div>
 
             {/* Body */}
-            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5 ledger-scroll">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5 py-4 space-y-5 ledger-scroll">
               {/* KPI strip */}
-              <div className="grid grid-cols-3 gap-2.5">
-                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
-                  <p className="text-[11px] text-[var(--text-muted)]">
+              <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5 sm:p-3">
+                  <p className="text-[10px] sm:text-[11px] text-[var(--text-muted)] truncate">
                     {lang === "mr" ? "एकूण आकारणी" : "Gross Billed"}
                   </p>
-                  <p className="mt-1 text-base font-bold num-tabular text-[var(--text-primary)]">
+                  <p className="mt-1 text-sm sm:text-base font-bold num-tabular text-[var(--text-primary)] tracking-tight">
                     {formatINR(unit.gross_billed)}
                   </p>
                 </div>
-                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
-                  <p className="text-[11px] text-[var(--text-muted)]">
+                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5 sm:p-3">
+                  <p className="text-[10px] sm:text-[11px] text-[var(--text-muted)] truncate">
                     {lang === "mr" ? "एकूण जमा" : "Total Paid"}
                   </p>
-                  <p className="mt-1 text-base font-bold num-tabular text-[var(--status-clear)]">
+                  <p className="mt-1 text-sm sm:text-base font-bold num-tabular text-[var(--status-clear)] tracking-tight">
                     {formatINR(unit.total_paid)}
                   </p>
                 </div>
                 <div
                   className={cn(
-                    "rounded-xl border p-3",
+                    "rounded-xl border p-2.5 sm:p-3",
                     unit.net_balance < 0
                       ? "bg-[var(--status-advance-bg)] border-[var(--status-advance-border)]"
                       : unit.net_balance === 0
@@ -197,18 +206,18 @@ export function UnitDetailDrawer() {
                       : "bg-[var(--status-partial-bg)] border-[var(--status-partial-border)]"
                   )}
                 >
-                  <p className="text-[11px] text-[var(--text-secondary)]">
+                  <p className="text-[10px] sm:text-[11px] text-[var(--text-secondary)] truncate">
                     {unit.net_balance < 0
                       ? lang === "mr"
                         ? "आगाऊ वॉलेट"
-                        : "Advance Wallet"
+                        : "Advance"
                       : lang === "mr"
                       ? "निव्वळ देय"
-                      : "Net Balance"}
+                      : "Net Due"}
                   </p>
                   <p
                     className={cn(
-                      "mt-1 text-base font-bold num-tabular",
+                      "mt-1 text-sm sm:text-base font-bold num-tabular tracking-tight",
                       unit.net_balance < 0
                         ? "text-[var(--status-advance)]"
                         : unit.net_balance === 0
@@ -223,8 +232,8 @@ export function UnitDetailDrawer() {
                 </div>
               </div>
 
-              {/* Action buttons */}
-              <div className="flex flex-wrap gap-2">
+              {/* Desktop inline action buttons */}
+              <div className="hidden sm:flex flex-wrap gap-2">
                 <Button
                   variant="primary"
                   size="sm"
@@ -315,14 +324,14 @@ export function UnitDetailDrawer() {
                         key={row.label}
                         className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3"
                       >
-                        <div className="flex items-center justify-between text-xs">
-                          <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
+                          <div className="flex items-center gap-1.5">
                             <span className="font-semibold text-[var(--text-primary)] num-tabular">
                               {row.label}
                             </span>
                             <span className="text-[var(--text-muted)]">({row.sub})</span>
                           </div>
-                          <div className="flex items-center gap-3 num-tabular">
+                          <div className="flex items-center gap-2.5 num-tabular">
                             <span className="text-[var(--status-clear)]">
                               {lang === "mr" ? "जमा" : "Paid"}: {formatINR(row.paid)}
                             </span>
@@ -421,6 +430,41 @@ export function UnitDetailDrawer() {
                   </div>
                 )}
               </div>
+            </div>
+
+            {/* Mobile Sticky Thumb-Reach Action Bar */}
+            <div className="sm:hidden shrink-0 border-t border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur-md px-4 pt-2.5 pb-safe flex items-center gap-2">
+              <Button
+                variant="primary"
+                size="lg"
+                className="flex-1 h-11"
+                onClick={() => openPaymentModal(unit.unit_code_norm)}
+              >
+                <IndianRupee className="h-4 w-4" />
+                {t.actions.recordPayment}
+              </Button>
+              <Button
+                variant="secondary"
+                size="lg"
+                className="h-11 px-3.5"
+                onClick={handleCopyWhatsApp}
+                aria-label={t.actions.copyWhatsApp}
+              >
+                {copied ? (
+                  <Check className="h-4 w-4 text-[var(--status-clear)]" />
+                ) : (
+                  <Copy className="h-4 w-4" />
+                )}
+              </Button>
+              <Button
+                variant="secondary"
+                size="lg"
+                className="h-11 px-3.5"
+                onClick={() => window.print()}
+                aria-label={t.actions.printReceipt}
+              >
+                <Printer className="h-4 w-4" />
+              </Button>
             </div>
           </motion.aside>
         </div>

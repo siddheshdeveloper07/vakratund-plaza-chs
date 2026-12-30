@@ -5,11 +5,14 @@ import {
   AlertTriangle,
   ArrowUpDown,
   Check,
+  ChevronRight,
   Download,
+  LayoutGrid,
   Printer,
   Rows3,
   Rows4,
   Search,
+  Table2,
 } from "lucide-react";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { matchesUnitSearch } from "@/lib/normalize";
@@ -37,6 +40,7 @@ export function MasterLedgerView() {
   const [compact, setCompact] = useState(true);
   const [sortKey, setSortKey] = useState<SortKey>("sort_order");
   const [sortAsc, setSortAsc] = useState(true);
+  const [mobileViewMode, setMobileViewMode] = useState<"cards" | "table">("cards");
 
   const filteredUnits = useMemo(() => {
     let rows = dataset.units;
@@ -135,7 +139,7 @@ export function MasterLedgerView() {
       <td
         className={cn(
           cellPad,
-          "sticky left-0 z-10 bg-[var(--bg-card)] border-r border-[var(--border-subtle)] font-bold text-[var(--text-primary)] whitespace-nowrap num-tabular",
+          "sticky left-0 z-10 bg-[var(--bg-card)] border-r border-[var(--border-subtle)] font-bold text-[var(--text-primary)] whitespace-nowrap num-tabular min-w-[76px] md:min-w-[88px]",
           u.zero_paid_fy22_26 && "bg-[var(--status-overdue-bg)]/40"
         )}
       >
@@ -152,7 +156,7 @@ export function MasterLedgerView() {
       <td
         className={cn(
           cellPad,
-          "sticky left-[88px] z-10 bg-[var(--bg-card)] border-r border-[var(--border-subtle)] min-w-[210px] max-w-[260px]",
+          "md:sticky md:left-[88px] md:z-10 bg-[var(--bg-card)] border-r border-[var(--border-subtle)] min-w-[170px] md:min-w-[210px] max-w-[260px]",
           u.zero_paid_fy22_26 && "bg-[var(--status-overdue-bg)]/30"
         )}
       >
@@ -216,6 +220,92 @@ export function MasterLedgerView() {
     </tr>
   );
 
+  const renderMobileCard = (u: UnitMatrixRow) => (
+    <button
+      key={u.unit_code_norm}
+      type="button"
+      onClick={() => openUnitDrawer(u.unit_code_norm)}
+      className={cn(
+        "w-full text-left surface-card p-3.5 transition-colors active:scale-[0.99] cursor-pointer space-y-2.5",
+        u.zero_paid_fy22_26 && "border-[var(--status-overdue-border)] bg-[var(--status-overdue-bg)]/30"
+      )}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-sm font-bold text-[var(--text-primary)] num-tabular">
+              {u.unit_label_mr}
+            </span>
+            <span className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+              {u.unit_code_norm}
+            </span>
+            <StatusBadge status={u.status} label={t.status[u.status]} />
+          </div>
+          <p className="mt-1 text-xs font-medium text-[var(--text-secondary)] leading-snug line-clamp-2">
+            {u.primary_owner_display_mr}
+          </p>
+        </div>
+        <div className="text-right shrink-0 flex items-start gap-1">
+          <div>
+            <p
+              className={cn(
+                "text-base font-bold num-tabular leading-tight",
+                u.net_balance < 0
+                  ? "text-[var(--status-advance)]"
+                  : u.net_balance === 0
+                  ? "text-[var(--status-clear)]"
+                  : u.zero_paid_fy22_26
+                  ? "text-[var(--status-overdue)]"
+                  : "text-[var(--text-primary)]"
+              )}
+            >
+              {formatINR(u.net_balance)}
+            </p>
+            <p className="text-[10px] text-[var(--text-muted)]">
+              {u.net_balance < 0 ? (lang === "mr" ? "आगाऊ" : "Advance") : lang === "mr" ? "निव्वळ बाकी" : "Net Due"}
+            </p>
+          </div>
+          <ChevronRight className="h-4 w-4 text-[var(--text-muted)] mt-0.5 shrink-0" />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] px-2.5 py-2 text-[11px] num-tabular">
+        <div>
+          <p className="text-[10px] text-[var(--text-muted)]">{lang === "mr" ? "थकबाकी २२–२६" : "Arr. 22–26"}</p>
+          <p className={cn("font-semibold", u.arrears_fy22_26 > 0 ? "text-[var(--status-overdue)]" : "text-[var(--text-muted)]")}>
+            {u.arrears_fy22_26 > 0 ? formatINR(u.arrears_fy22_26) : "—"}
+          </p>
+        </div>
+        <div>
+          <p className="text-[10px] text-[var(--text-muted)]">H1 26–27</p>
+          <p className="font-semibold text-[var(--text-secondary)]">{formatINR(u.demand_h1_26_27)}</p>
+        </div>
+        <div className="text-right">
+          <p className="text-[10px] text-[var(--text-muted)]">{lang === "mr" ? "चालू जमा" : "Curr Paid"}</p>
+          <p className="font-semibold text-[var(--status-clear)]">
+            {u.current_year_paid > 0 ? formatINR(u.current_year_paid) : "—"}
+          </p>
+        </div>
+      </div>
+
+      {(u.has_claimed_paid || u.has_follow_up || u.has_spelling_review || (u.raw_remark && u.raw_remark !== "✓")) && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {u.has_claimed_paid && (
+            <Badge tone="overdue">
+              <AlertTriangle className="h-3 w-3" />
+              जमा check
+            </Badge>
+          )}
+          {u.has_follow_up && <Badge tone="partial">संकेत फॉलो-अप</Badge>}
+          {u.has_spelling_review && <Badge tone="partial">स्पेलिंग</Badge>}
+          {u.raw_remark && u.raw_remark !== "✓" && !u.has_claimed_paid && !u.has_follow_up && (
+            <span className="text-[11px] text-[var(--text-muted)] line-clamp-1">{u.raw_remark}</span>
+          )}
+        </div>
+      )}
+    </button>
+  );
+
   const exportUrl = `/api/export/excel?type=${unitTypeFilter}&status=${statusFilter}`;
 
   return (
@@ -223,7 +313,7 @@ export function MasterLedgerView() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+          <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[var(--text-primary)]">
             {t.nav.ledger}
           </h1>
           <p className="text-xs text-[var(--text-muted)] mt-0.5 num-tabular">
@@ -234,9 +324,40 @@ export function MasterLedgerView() {
         </div>
 
         <div className="no-print flex flex-wrap items-center gap-2">
+          {/* Mobile Card / Table Toggle */}
+          <div className="flex md:hidden items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-0.5">
+            <button
+              type="button"
+              onClick={() => setMobileViewMode("cards")}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium cursor-pointer",
+                mobileViewMode === "cards"
+                  ? "bg-[var(--brand-primary)] text-white"
+                  : "text-[var(--text-muted)]"
+              )}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" />
+              {lang === "mr" ? "कार्ड" : "Cards"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileViewMode("table")}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium cursor-pointer",
+                mobileViewMode === "table"
+                  ? "bg-[var(--brand-primary)] text-white"
+                  : "text-[var(--text-muted)]"
+              )}
+            >
+              <Table2 className="h-3.5 w-3.5" />
+              {lang === "mr" ? "तक्ता" : "Table"}
+            </button>
+          </div>
+
           <Button
             variant="secondary"
             size="sm"
+            className="hidden md:inline-flex"
             onClick={() => setCompact((c) => !c)}
             title="Toggle density"
           >
@@ -244,12 +365,12 @@ export function MasterLedgerView() {
             {compact ? (lang === "mr" ? "कॉम्पॅक्ट" : "Compact") : lang === "mr" ? "विस्तृत" : "Comfortable"}
           </Button>
           <a href={exportUrl}>
-            <Button variant="secondary" size="sm">
+            <Button variant="secondary" size="sm" className="h-9 sm:h-8">
               <Download className="h-3.5 w-3.5" />
-              {t.exportExcel}
+              <span className="hidden min-[380px]:inline">{t.exportExcel}</span>
             </Button>
           </a>
-          <Button variant="primary" size="sm" onClick={() => window.print()}>
+          <Button variant="primary" size="sm" className="hidden sm:inline-flex" onClick={() => window.print()}>
             <Printer className="h-3.5 w-3.5" />
             {t.printPdf}
           </Button>
@@ -257,8 +378,8 @@ export function MasterLedgerView() {
       </div>
 
       {/* Filter Toolbar */}
-      <div className="no-print surface-card p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5">
+      <div className="no-print surface-card p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
+        <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar chip-scroll pb-0.5 sm:pb-0">
           {[
             { id: "ALL" as const, label: `${t.filters.all} (${counts.all})` },
             { id: "ZERO_PAID" as const, label: `${t.filters.zeroPaid} (${counts.zeroPaid})` },
@@ -270,7 +391,7 @@ export function MasterLedgerView() {
               key={chip.id}
               onClick={() => setStatusFilter(chip.id)}
               className={cn(
-                "rounded-full px-3 py-1.5 text-xs font-medium transition-colors border cursor-pointer whitespace-nowrap num-tabular",
+                "shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-colors border cursor-pointer whitespace-nowrap num-tabular",
                 statusFilter === chip.id
                   ? chip.id === "ZERO_PAID"
                     ? "bg-[var(--status-overdue)] text-white border-transparent"
@@ -284,13 +405,13 @@ export function MasterLedgerView() {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5">
+          <div className="flex shrink-0 items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5">
             {(["ALL", "FLAT", "SHOP"] as const).map((type) => (
               <button
                 key={type}
                 onClick={() => setUnitTypeFilter(type)}
                 className={cn(
-                  "rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer",
+                  "rounded-md px-2.5 py-1.5 sm:py-1 text-xs font-medium cursor-pointer whitespace-nowrap",
                   unitTypeFilter === type
                     ? "bg-[var(--bg-card)] text-[var(--brand-primary)] shadow-xs"
                     : "text-[var(--text-muted)]"
@@ -301,34 +422,115 @@ export function MasterLedgerView() {
             ))}
           </div>
 
-          <div className="relative flex-1 sm:w-64">
+          <div className="relative flex-1 min-w-0 sm:w-64">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={lang === "mr" ? "201, दु/२७, राणे..." : "201, दु/27, Rane..."}
-              className="pl-8 h-8 text-xs"
+              className="pl-8 h-9 sm:h-8 text-sm sm:text-xs"
             />
           </div>
         </div>
       </div>
 
-      {/* Main Sticky Ledger Table */}
-      <div className="surface-card overflow-hidden">
+      {/* Mobile Native Card List */}
+      <div className={cn("no-print space-y-2.5 md:hidden", mobileViewMode !== "cards" && "hidden")}>
+        {/* Quick mobile sort bar */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
+          <span className="text-[var(--text-muted)] shrink-0 pr-1">
+            {lang === "mr" ? "क्रम:" : "Sort:"}
+          </span>
+          {(
+            [
+              { key: "sort_order" as SortKey, label: lang === "mr" ? "क्रमानुसार" : "Default" },
+              { key: "net_balance" as SortKey, label: lang === "mr" ? "निव्वळ बाकी" : "Net Due" },
+              { key: "arrears_fy22_26" as SortKey, label: lang === "mr" ? "थकबाकी" : "Arrears" },
+              { key: "current_year_paid" as SortKey, label: lang === "mr" ? "चालू जमा" : "Curr Paid" },
+            ]
+          ).map((s) => (
+            <button
+              key={s.key}
+              type="button"
+              onClick={() => handleSort(s.key)}
+              className={cn(
+                "shrink-0 inline-flex items-center gap-1 rounded-md border px-2 py-1 font-medium cursor-pointer",
+                sortKey === s.key
+                  ? "bg-[var(--brand-accent-soft)] text-[var(--brand-primary)] border-[var(--brand-accent-border)]"
+                  : "bg-[var(--bg-card)] text-[var(--text-muted)] border-[var(--border-subtle)]"
+              )}
+            >
+              {s.label}
+              {sortKey === s.key && <ArrowUpDown className="h-3 w-3" />}
+            </button>
+          ))}
+        </div>
+
+        {filteredUnits.length === 0 ? (
+          <div className="surface-card py-12 text-center text-sm text-[var(--text-muted)]">
+            {lang === "mr" ? "फिल्टरनुसार कोणतेही युनिट आढळले नाही" : "No units match the selected filters"}
+          </div>
+        ) : showSections ? (
+          groupedSections.map((group) => {
+            const sub = sumRows(group.rows);
+            return (
+              <div key={group.key} className="space-y-2">
+                <div className="flex items-center justify-between rounded-xl bg-[var(--brand-accent-soft)] border border-[var(--brand-accent-border)] px-3 py-2 text-xs font-bold text-[var(--brand-primary)]">
+                  <span>
+                    {t.sections[group.key]} ({group.rows.length})
+                  </span>
+                  <span className="num-tabular">{formatINR(sub.net)}</span>
+                </div>
+                {group.rows.map(renderMobileCard)}
+              </div>
+            );
+          })
+        ) : (
+          filteredUnits.map(renderMobileCard)
+        )}
+
+        {filteredUnits.length > 0 && (
+          <div className="rounded-xl bg-[var(--brand-primary)] text-white p-4 space-y-2 shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold opacity-90">
+                {t.sections.GRAND_TOTAL} ({filteredUnits.length})
+              </span>
+              <span className="text-lg font-bold num-tabular">{formatINR(grandSum.net)}</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/20 text-[11px] num-tabular">
+              <div>
+                <p className="opacity-75">{lang === "mr" ? "थकबाकी" : "Arrears"}</p>
+                <p className="font-semibold">{formatINR(grandSum.arr)}</p>
+              </div>
+              <div>
+                <p className="opacity-75">H1 26–27</p>
+                <p className="font-semibold">{formatINR(grandSum.h1)}</p>
+              </div>
+              <div className="text-right">
+                <p className="opacity-75">{lang === "mr" ? "चालू जमा" : "Curr Paid"}</p>
+                <p className="font-semibold">{formatINR(grandSum.curr)}</p>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Main Sticky Ledger Table (Desktop always + Mobile when toggled + Print) */}
+      <div className={cn("surface-card overflow-hidden", mobileViewMode === "cards" && "hidden md:block print:block")}>
         <div className="overflow-x-auto ledger-scroll">
           <table className="w-full border-collapse text-xs">
             <thead>
               <tr className="border-b border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
                 <th
                   onClick={() => handleSort("sort_order")}
-                  className="sticky left-0 z-20 bg-[var(--bg-subtle)] border-r border-[var(--border-subtle)] px-2.5 py-2.5 text-left font-semibold whitespace-nowrap min-w-[88px] cursor-pointer"
+                  className="sticky left-0 z-20 bg-[var(--bg-subtle)] border-r border-[var(--border-subtle)] px-2.5 py-2.5 text-left font-semibold whitespace-nowrap min-w-[76px] md:min-w-[88px] cursor-pointer"
                 >
                   <span className="inline-flex items-center gap-1">
                     {t.table.unit}
                     <ArrowUpDown className="h-3 w-3 opacity-60" />
                   </span>
                 </th>
-                <th className="sticky left-[88px] z-20 bg-[var(--bg-subtle)] border-r border-[var(--border-subtle)] px-2.5 py-2.5 text-left font-semibold whitespace-nowrap min-w-[210px]">
+                <th className="md:sticky md:left-[88px] md:z-20 bg-[var(--bg-subtle)] border-r border-[var(--border-subtle)] px-2.5 py-2.5 text-left font-semibold whitespace-nowrap min-w-[170px] md:min-w-[210px]">
                   {t.table.owner}
                 </th>
                 <th className="px-2.5 py-2.5 text-right font-semibold whitespace-nowrap">{t.table.fy22_23}</th>

@@ -42,7 +42,7 @@ export function DocumentsView() {
               : "AGM minutes, audit reports, notice board composer & meeting resolution log"}
           </p>
         </div>
-        <Button variant="primary" size="sm" onClick={() => setShowComposer((v) => !v)}>
+        <Button variant="primary" size="md" className="h-10 sm:h-9 w-full sm:w-auto justify-center" onClick={() => setShowComposer((v) => !v)}>
           <Plus className="h-4 w-4" />
           {lang === "mr" ? "नवीन सूचना तयार करा" : "Compose Notice"}
         </Button>
@@ -137,7 +137,7 @@ export function DocumentsView() {
             </div>
             <div className="divide-y divide-[var(--border-subtle)]">
               {documents.map((doc) => (
-                <div key={doc.id} className="flex items-center justify-between gap-3 px-4 py-3 text-xs">
+                <div key={doc.id} className="flex flex-col min-[380px]:flex-row min-[380px]:items-center justify-between gap-2 px-4 py-3 text-xs">
                   <div className="min-w-0">
                     <p className="font-semibold truncate text-[var(--text-primary)]">
                       {lang === "mr" ? doc.title_mr : doc.title_en}
@@ -146,7 +146,7 @@ export function DocumentsView() {
                       {doc.file_name} · {doc.file_size_label} · {doc.document_date}
                     </p>
                   </div>
-                  <Badge tone="neutral">{doc.category.replace("_", " ")}</Badge>
+                  <Badge tone="neutral" className="self-start min-[380px]:self-auto shrink-0">{doc.category.replace("_", " ")}</Badge>
                 </div>
               ))}
             </div>
