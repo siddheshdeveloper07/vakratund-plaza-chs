@@ -41,7 +41,7 @@ export default function LoginPage() {
         setLoading(false);
       } else {
         setRedirecting(true);
-        toast.success("Signed in — opening dashboard...");
+        toast.success("Signed in — opening Vakratund Plaza...");
         // Single full navigation guarantees fresh auth cookies reach the server once
         // without the double middleware + SSR round-trip of router.push() + router.refresh().
         window.location.assign(getSafeRedirectTarget());
@@ -59,11 +59,14 @@ export default function LoginPage() {
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--brand-primary)] text-white shadow-sm">
             <Building2 className="h-6 w-6" />
           </div>
-          <h1 className="text-lg font-bold text-[var(--text-primary)]">
-            वक्रतुंड प्लाझा CHS लि.
+          <h1 className="font-marathi-display text-2xl sm:text-3xl text-[var(--text-primary)] leading-tight">
+            वक्रतुंड प्लाझा
           </h1>
-          <p className="text-xs text-[var(--text-muted)]">
-            Secretary Command Center · Vakratund Plaza Co-operative Housing Society Ltd.
+          <p className="text-xs font-medium text-[var(--text-secondary)]">
+            सहकारी गृहनिर्माण संस्था मर्यादित
+          </p>
+          <p className="text-[11px] text-[var(--text-muted)]">
+            Vakratund Plaza Co-operative Housing Society Ltd.
           </p>
         </div>
 
@@ -112,7 +115,7 @@ export default function LoginPage() {
           <Button type="submit" variant="primary" size="lg" className="w-full h-11" disabled={loading || redirecting}>
             <ShieldCheck className="h-4 w-4" />
             {redirecting
-              ? "Opening dashboard..."
+              ? "Opening Vakratund Plaza..."
               : loading
               ? "Signing in..."
               : configured
@@ -123,7 +126,7 @@ export default function LoginPage() {
 
         <div className="text-center text-[11px] text-[var(--text-muted)]">
           <Link href="/" className="hover:underline">
-            Back to Dashboard
+            Back to Society Home
           </Link>
         </div>
       </div>

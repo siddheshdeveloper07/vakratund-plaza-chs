@@ -79,7 +79,8 @@ export const DICTIONARY = {
     exportExcel: "Excel डाउनलोड",
     printPdf: "PDF प्रिंट",
     nav: {
-      overview: "आढावा",
+      home: "मुखपृष्ठ",
+      overview: "डॅशबोर्ड",
       ledger: "एकत्रित यादी",
       owners: "मालकनिहाय",
       collections: "जमा व पासबुक",
@@ -88,7 +89,8 @@ export const DICTIONARY = {
       docs: "सूचना व दस्तऐवज",
     },
     mobileNav: {
-      overview: "आढावा",
+      home: "मुखपृष्ठ",
+      overview: "डॅशबोर्ड",
       ledger: "यादी",
       owners: "मालक",
       collections: "जमा",
@@ -182,7 +184,8 @@ export const DICTIONARY = {
     exportExcel: "Export Excel",
     printPdf: "Print PDF",
     nav: {
-      overview: "Overview",
+      home: "Society Home",
+      overview: "Dashboard",
       ledger: "Master Arrears",
       owners: "Owner-Wise",
       collections: "Collections & Passbook",
@@ -191,7 +194,8 @@ export const DICTIONARY = {
       docs: "Notices & Docs",
     },
     mobileNav: {
-      overview: "Home",
+      home: "Home",
+      overview: "Dash",
       ledger: "Ledger",
       owners: "Owners",
       collections: "Payments",

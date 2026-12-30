@@ -1,5 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Noto_Sans_Devanagari } from "next/font/google";
+import {
+  Inter,
+  JetBrains_Mono,
+  Khand,
+  Noto_Sans_Devanagari,
+  Rozha_One,
+} from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "sonner";
 import "./globals.css";
@@ -14,6 +20,20 @@ const notoDevanagari = Noto_Sans_Devanagari({
   subsets: ["devanagari", "latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-noto-devanagari",
+  display: "swap",
+});
+
+const rozhaOne = Rozha_One({
+  subsets: ["devanagari", "latin"],
+  weight: ["400"],
+  variable: "--font-rozha-one",
+  display: "swap",
+});
+
+const khand = Khand({
+  subsets: ["devanagari", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-khand",
   display: "swap",
 });
 
@@ -57,7 +77,7 @@ export default function RootLayout({
     <html
       lang="mr"
       suppressHydrationWarning
-      className={`${inter.variable} ${notoDevanagari.variable} ${jetbrainsMono.variable}`}
+      className={`${inter.variable} ${notoDevanagari.variable} ${rozhaOne.variable} ${khand.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-[100dvh] bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased">
         <ThemeProvider

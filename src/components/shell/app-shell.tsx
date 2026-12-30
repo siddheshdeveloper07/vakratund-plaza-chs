@@ -13,6 +13,7 @@ import {
   Download,
   FileSpreadsheet,
   FileText,
+  Home,
   Landmark,
   LayoutDashboard,
   LogOut,
@@ -38,7 +39,8 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/primitives";
 
 const NAV_ITEMS = [
-  { href: "/", key: "overview", icon: LayoutDashboard },
+  { href: "/", key: "home", icon: Home },
+  { href: "/dashboard", key: "overview", icon: LayoutDashboard },
   { href: "/ledger", key: "ledger", icon: FileSpreadsheet },
   { href: "/owners", key: "owners", icon: Users },
   { href: "/collections", key: "collections", icon: Landmark },
@@ -75,7 +77,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, [mobileMenuOpen]);
 
-  const isMoreRouteActive = ["/import", "/inventory", "/documents"].some((p) =>
+  const isMoreRouteActive = ["/collections", "/import", "/inventory", "/documents"].some((p) =>
     pathname.startsWith(p)
   );
 
