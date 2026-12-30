@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import { Inter, JetBrains_Mono, Noto_Sans_Devanagari } from "next/font/google";
+import { ThemeProvider } from "next-themes";
+import { Toaster } from "sonner";
+import "./globals.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const notoDevanagari = Noto_Sans_Devanagari({
+  subsets: ["devanagari", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-noto-devanagari",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "वक्रतुंड प्लाझा CHS | Secretary Command Center",
+  description:
+    "Authoritative society maintenance ledger, owner exposure rollup, bank passbook reconciliation, and asset inventory portal for Vakratund Plaza Co-operative Housing Society Ltd.",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html
+      lang="mr"
+      suppressHydrationWarning
+      className={`${inter.variable} ${notoDevanagari.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="min-h-[100dvh] bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem={false}
+          disableTransitionOnChange
+        >
+          {children}
+          <Toaster position="bottom-right" richColors closeButton />
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}

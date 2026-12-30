@@ -1,0 +1,224 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), var(--font-noto-devanagari), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--text-primary);
+  --color-card: var(--bg-card);
+  --color-card-foreground: var(--text-primary);
+  --color-muted: var(--bg-muted);
+  --color-muted-foreground: var(--text-muted);
+  --color-border: var(--border-subtle);
+  --color-accent: var(--brand-primary);
+  --color-accent-hover: var(--brand-primary-hover);
+  --color-danger: var(--status-overdue);
+  --color-danger-bg: var(--status-overdue-bg);
+  --color-warning: var(--status-partial);
+  --color-warning-bg: var(--status-partial-bg);
+  --color-success: var(--status-clear);
+  --color-success-bg: var(--status-clear-bg);
+  --color-info: var(--status-advance);
+  --color-info-bg: var(--status-advance-bg);
+}
+
+:root {
+  --bg-canvas: #F8FAFC;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+  --bg-muted: #F1F5F9;
+  --bg-glass: rgba(255, 255, 255, 0.86);
+  --border-subtle: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+
+  /* Royal Indigo / Slate-Blue Brand Accent */
+  --brand-primary: #1E3A8A;
+  --brand-primary-hover: #1D4ED8;
+  --brand-accent: #2563EB;
+  --brand-accent-soft: #EFF6FF;
+  --brand-accent-border: #BFDBFE;
+
+  /* Semantic Ledger Status Tokens */
+  --status-overdue: #DC2626;
+  --status-overdue-bg: #FEF2F2;
+  --status-overdue-border: #FECACA;
+
+  --status-partial: #D97706;
+  --status-partial-bg: #FFFBEB;
+  --status-partial-border: #FDE68A;
+
+  --status-clear: #059669;
+  --status-clear-bg: #ECFDF5;
+  --status-clear-border: #A7F3D0;
+
+  --status-advance: #0284C7;
+  --status-advance-bg: #F0F9FF;
+  --status-advance-border: #BAE6FD;
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --shadow-elevated: 0 12px 28px -8px rgba(15, 23, 42, 0.12), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
+}
+
+.dark {
+  --bg-canvas: #0B1120;
+  --bg-card: #111827;
+  --bg-subtle: #1E293B;
+  --bg-muted: #1E293B;
+  --bg-glass: rgba(17, 24, 39, 0.86);
+  --border-subtle: #1F2937;
+  --border-strong: #334155;
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+
+  --brand-primary: #3B82F6;
+  --brand-primary-hover: #60A5FA;
+  --brand-accent: #60A5FA;
+  --brand-accent-soft: rgba(59, 130, 246, 0.14);
+  --brand-accent-border: rgba(59, 130, 246, 0.35);
+
+  --status-overdue: #F87171;
+  --status-overdue-bg: rgba(220, 38, 38, 0.14);
+  --status-overdue-border: rgba(248, 113, 113, 0.3);
+
+  --status-partial: #FBBF24;
+  --status-partial-bg: rgba(217, 119, 6, 0.14);
+  --status-partial-border: rgba(251, 191, 36, 0.3);
+
+  --status-clear: #34D399;
+  --status-clear-bg: rgba(5, 150, 105, 0.14);
+  --status-clear-border: rgba(52, 211, 153, 0.3);
+
+  --status-advance: #38BDF8;
+  --status-advance-bg: rgba(2, 132, 199, 0.14);
+  --status-advance-border: rgba(56, 189, 248, 0.3);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-elevated: 0 18px 38px -10px rgba(0, 0, 0, 0.55);
+}
+
+* {
+  border-color: var(--border-subtle);
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-inter), var(--font-noto-devanagari), "Noto Sans Devanagari", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Tabular numerals for strict vertical column alignment of ₹ amounts & unit codes */
+.num-tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* Subtle custom scrollbars for wide ledger tables */
+.ledger-scroll::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+.ledger-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.ledger-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 9999px;
+}
+.ledger-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: var(--text-muted);
+}
+
+/* Card surface helper */
+.surface-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+/* Print & Marathi PDF Fidelity */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm 8mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-family: var(--font-noto-devanagari), var(--font-inter), "Noto Sans Devanagari", sans-serif !important;
+    font-size: 9pt !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-full-width {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .surface-card {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 0 !important;
+  }
+
+  table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+  }
+
+  th,
+  td {
+    border: 1px solid #cbd5e1 !important;
+    padding: 3px 5px !important;
+    font-size: 8pt !important;
+    color: #0f172a !important;
+  }
+
+  thead {
+    display: table-header-group !important;
+  }
+
+  tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .sticky {
+    position: static !important;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
