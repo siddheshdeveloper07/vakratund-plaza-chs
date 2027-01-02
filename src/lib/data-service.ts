@@ -5,7 +5,9 @@ import { buildSocietyDataset, parseExcelFiles, resolveExcelPaths } from "./excel
 import { createServerSupabaseClient, isSupabaseConfiguredServer } from "./supabase/server";
 import type {
   AuditLogRecord,
+  OwnerContact,
   OwnerExposureRow,
+  OwnerLinkRecord,
   PassbookSnapshot,
   PaymentRecord,
   SectionCode,
@@ -189,6 +191,7 @@ export const loadSocietyDataset = cache(async (): Promise<SocietyDataset> => {
         { data: pbRows },
         { data: payRows },
         { data: auditRows },
+        unitOwnersRes,
       ] = await Promise.all([
         supabase.from("v_unit_arrears_matrix").select("*").order("sort_order"),
         supabase
@@ -214,7 +217,28 @@ export const loadSocietyDataset = cache(async (): Promise<SocietyDataset> => {
           .select("id, actor_email, table_name, record_id, action, old_data, new_data, created_at")
           .order("created_at", { ascending: false })
           .limit(100),
+        supabase
+          .from("unit_owners")
+          .select(
+            "unit_id, role, is_active, owners(id, full_name_mr, full_name_norm, phone, alternate_phone, whatsapp_number, email, whatsapp_opt_in, address_line1, address_line2, city, state, pincode, is_resident, notes)"
+          )
+          .eq("is_active", true),
       ]);
+
+      // Resilient fallback if migration 004_owner_contacts.sql hasn't been applied yet
+      let unitOwnerRows = (unitOwnersRes.data || []) as Array<Record<string, unknown>>;
+      if (unitOwnersRes.error && unitOwnersRes.error.code === "42703") {
+        console.warn("Owner contact columns not found yet; run 004_owner_contacts.sql to enable address fields.");
+        const { data: legacyRows } = await supabase
+          .from("unit_owners")
+          .select(
+            "unit_id, role, is_active, owners(id, full_name_mr, full_name_norm, phone, email, whatsapp_opt_in, notes)"
+          )
+          .eq("is_active", true);
+        unitOwnerRows = (legacyRows || []) as Array<Record<string, unknown>>;
+      } else if (unitOwnersRes.error) {
+        console.warn("Could not load unit_owners:", unitOwnersRes.error.message);
+      }
 
       if (mErr || !matrixRows || matrixRows.length === 0) {
         console.warn("Supabase query empty or failed, falling back to local Excel:", mErr);
@@ -244,8 +268,53 @@ export const loadSocietyDataset = cache(async (): Promise<SocietyDataset> => {
           flagsByCode.set(fl.unit_code_norm, list);
         }
 
-        const units: UnitMatrixRow[] = matrixRows.map((r: Record<string, unknown>) => ({
-          unit_id: String(r.unit_id),
+        const roleRank: Record<OwnerLinkRecord["role"], number> = {
+          PRIMARY: 0,
+          CO_OWNER: 1,
+          TRANSFEREE: 2,
+        };
+        const ownersByUnitId = new Map<string, OwnerLinkRecord[]>();
+        for (const uo of unitOwnerRows) {
+          const oRaw = uo.owners as Record<string, unknown> | null;
+          if (!oRaw) continue;
+          const unitId = String(uo.unit_id);
+          const role = (uo.role as OwnerLinkRecord["role"]) || "PRIMARY";
+          const contact: OwnerContact = {
+            owner_id: String(oRaw.id),
+            full_name_mr: String(oRaw.full_name_mr || ""),
+            full_name_norm: String(oRaw.full_name_norm || ""),
+            phone: (oRaw.phone as string) || null,
+            alternate_phone: (oRaw.alternate_phone as string) || null,
+            whatsapp_number: (oRaw.whatsapp_number as string) || null,
+            email: (oRaw.email as string) || null,
+            whatsapp_opt_in: oRaw.whatsapp_opt_in !== false,
+            address_line1: (oRaw.address_line1 as string) || null,
+            address_line2: (oRaw.address_line2 as string) || null,
+            city: (oRaw.city as string) || null,
+            state: (oRaw.state as string) || null,
+            pincode: (oRaw.pincode as string) || null,
+            is_resident: Boolean(oRaw.is_resident),
+            notes: (oRaw.notes as string) || null,
+          };
+          const list = ownersByUnitId.get(unitId) || [];
+          list.push({
+            owner_id: contact.owner_id,
+            name_mr: contact.full_name_mr,
+            name_norm: contact.full_name_norm,
+            role,
+            contact,
+          });
+          ownersByUnitId.set(unitId, list);
+        }
+        for (const list of ownersByUnitId.values()) {
+          list.sort((a, b) => (roleRank[a.role] ?? 9) - (roleRank[b.role] ?? 9));
+        }
+
+        const units: UnitMatrixRow[] = matrixRows.map((r: Record<string, unknown>) => {
+          const unitId = String(r.unit_id);
+          const linkedOwners = ownersByUnitId.get(unitId);
+          return {
+          unit_id: unitId,
           unit_code_norm: String(r.unit_code_norm),
           unit_label_mr: String(r.unit_label_mr),
           unit_type: r.unit_type as "FLAT" | "SHOP",
@@ -254,13 +323,18 @@ export const loadSocietyDataset = cache(async (): Promise<SocietyDataset> => {
           sort_order: Number(r.sort_order),
           primary_owner_display_mr: String(r.primary_owner_display_mr),
           primary_owner_norm: String(r.primary_owner_norm),
-          owners: [
-            {
-              name_mr: String(r.primary_owner_display_mr),
-              name_norm: String(r.primary_owner_norm),
-              role: "PRIMARY",
-            },
-          ],
+          owners:
+            linkedOwners && linkedOwners.length > 0
+              ? linkedOwners
+              : [
+                  {
+                    owner_id: null,
+                    name_mr: String(r.primary_owner_display_mr),
+                    name_norm: String(r.primary_owner_norm),
+                    role: "PRIMARY",
+                    contact: null,
+                  },
+                ],
           owners_text: String(r.primary_owner_display_mr),
           raw_remark: (r.raw_remark as string) || null,
           demand_fy22_23: Number(r.demand_fy22_23),
@@ -295,16 +369,21 @@ export const loadSocietyDataset = cache(async (): Promise<SocietyDataset> => {
           has_verified_tick: Boolean(r.has_verified_tick),
           flag_types: (r.flag_types as UnitMatrixRow["flag_types"]) || [],
           flags: flagsByCode.get(String(r.unit_code_norm)) || [],
-        }));
+          };
+        });
 
-        // Build owner rollup directly from matrix units so accordion rows carry live units
+        // Build owner rollup directly from matrix units so accordion rows carry live units & contact info
         const ownerMap = new Map<string, OwnerExposureRow>();
         for (const u of units) {
+          const primaryLink =
+            u.owners.find((o) => o.role === "PRIMARY") || u.owners[0] || null;
           const ex = ownerMap.get(u.primary_owner_norm);
           if (!ex) {
             ownerMap.set(u.primary_owner_norm, {
+              owner_id: primaryLink?.owner_id ?? null,
               primary_owner_norm: u.primary_owner_norm,
               owner_display_mr: u.primary_owner_display_mr,
+              contact: primaryLink?.contact ?? null,
               unit_count: 1,
               flat_count: u.unit_type === "FLAT" ? 1 : 0,
               shop_count: u.unit_type === "SHOP" ? 1 : 0,
@@ -319,6 +398,12 @@ export const loadSocietyDataset = cache(async (): Promise<SocietyDataset> => {
               net_balance: u.net_balance,
             });
           } else {
+            if (!ex.owner_id && primaryLink?.owner_id) {
+              ex.owner_id = primaryLink.owner_id;
+            }
+            if (!ex.contact && primaryLink?.contact) {
+              ex.contact = primaryLink.contact;
+            }
             ex.unit_count += 1;
             if (u.unit_type === "FLAT") ex.flat_count += 1;
             else ex.shop_count += 1;

@@ -36,10 +36,30 @@ export interface UnitFlagRecord {
   created_at: string;
 }
 
+export interface OwnerContact {
+  owner_id: string | null;
+  full_name_mr: string;
+  full_name_norm: string;
+  phone: string | null;
+  alternate_phone: string | null;
+  whatsapp_number: string | null;
+  email: string | null;
+  whatsapp_opt_in: boolean;
+  address_line1: string | null;
+  address_line2: string | null;
+  city: string | null;
+  state: string | null;
+  pincode: string | null;
+  is_resident: boolean;
+  notes: string | null;
+}
+
 export interface OwnerLinkRecord {
+  owner_id?: string | null;
   name_mr: string;
   name_norm: string;
   role: "PRIMARY" | "CO_OWNER" | "TRANSFEREE";
+  contact?: OwnerContact | null;
 }
 
 export interface UnitMatrixRow {
@@ -95,8 +115,10 @@ export interface UnitMatrixRow {
 }
 
 export interface OwnerExposureRow {
+  owner_id?: string | null;
   primary_owner_norm: string;
   owner_display_mr: string;
+  contact?: OwnerContact | null;
   unit_count: number;
   flat_count: number;
   shop_count: number;

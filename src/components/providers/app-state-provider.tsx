@@ -8,6 +8,7 @@ import type {
   InventoryItemRecord,
   MeetingRecord,
   NoticeRecord,
+  OwnerContact,
   OwnerExposureRow,
   PassbookAdjustment,
   PaymentMode,
@@ -42,6 +43,34 @@ interface NewPaymentInput {
   is_advance?: boolean;
 }
 
+export interface OwnerContactModalTarget {
+  owner_id: string | null;
+  full_name_norm: string;
+  full_name_mr: string;
+  unit_code_norm?: string | null;
+  unit_labels_mr?: string[];
+  existingContact?: OwnerContact | null;
+}
+
+export interface SaveOwnerContactInput {
+  owner_id: string | null;
+  full_name_norm: string;
+  full_name_mr: string;
+  unit_code_norm?: string | null;
+  phone: string | null;
+  alternate_phone: string | null;
+  whatsapp_number: string | null;
+  email: string | null;
+  whatsapp_opt_in: boolean;
+  address_line1: string | null;
+  address_line2: string | null;
+  city: string | null;
+  state: string | null;
+  pincode: string | null;
+  is_resident: boolean;
+  notes: string | null;
+}
+
 interface AppStateContextValue {
   lang: AppLang;
   setLang: (lang: AppLang) => void;
@@ -61,6 +90,10 @@ interface AppStateContextValue {
   paymentModalUnit: string | null;
   openPaymentModal: (unitCodeNorm?: string) => void;
   closePaymentModal: () => void;
+  ownerContactTarget: OwnerContactModalTarget | null;
+  openOwnerContactModal: (target: OwnerContactModalTarget) => void;
+  closeOwnerContactModal: () => void;
+  saveOwnerContact: (input: SaveOwnerContactInput) => Promise<OwnerContact | null>;
   recordPayment: (input: NewPaymentInput) => Promise<PaymentRecord | null>;
   toggleFlagResolved: (flagId: string) => void;
   addPassbookAdjustment: (adj: Omit<PassbookAdjustment, "id">) => void;
@@ -81,11 +114,15 @@ const AppStateContext = createContext<AppStateContextValue | null>(null);
 function recomputeDataset(base: SocietyDataset, units: UnitMatrixRow[], payments: PaymentRecord[], flags: UnitFlagRecord[], auditLogs: AuditLogRecord[], passbookAdjustments: PassbookAdjustment[]): SocietyDataset {
   const ownerMap = new Map<string, OwnerExposureRow>();
   for (const row of units) {
+    const primaryLink =
+      row.owners.find((o) => o.role === "PRIMARY") || row.owners[0] || null;
     const existing = ownerMap.get(row.primary_owner_norm);
     if (!existing) {
       ownerMap.set(row.primary_owner_norm, {
+        owner_id: primaryLink?.owner_id ?? null,
         primary_owner_norm: row.primary_owner_norm,
         owner_display_mr: row.primary_owner_display_mr,
+        contact: primaryLink?.contact ?? null,
         unit_count: 1,
         flat_count: row.unit_type === "FLAT" ? 1 : 0,
         shop_count: row.unit_type === "SHOP" ? 1 : 0,
@@ -100,6 +137,12 @@ function recomputeDataset(base: SocietyDataset, units: UnitMatrixRow[], payments
         net_balance: row.net_balance,
       });
     } else {
+      if (!existing.owner_id && primaryLink?.owner_id) {
+        existing.owner_id = primaryLink.owner_id;
+      }
+      if (!existing.contact && primaryLink?.contact) {
+        existing.contact = primaryLink.contact;
+      }
       existing.unit_count += 1;
       if (row.unit_type === "FLAT") existing.flat_count += 1;
       else existing.shop_count += 1;
@@ -189,6 +232,8 @@ export function AppStateProvider({
   const [commandOpen, setCommandOpen] = useState(false);
   const [selectedUnitCode, setSelectedUnitCode] = useState<string | null>(null);
   const [paymentModalUnit, setPaymentModalUnit] = useState<string | null>(null);
+  const [ownerContactTarget, setOwnerContactTarget] =
+    useState<OwnerContactModalTarget | null>(null);
 
   const [inventory, setInventory] = useState<InventoryItemRecord[]>(INITIAL_INVENTORY_ITEMS);
   const [documents, setDocuments] = useState<SocietyDocumentRecord[]>(INITIAL_DOCUMENTS);
@@ -208,6 +253,121 @@ export function AppStateProvider({
   const closePaymentModal = useCallback(() => {
     setPaymentModalUnit(null);
   }, []);
+
+  const openOwnerContactModal = useCallback((target: OwnerContactModalTarget) => {
+    setOwnerContactTarget(target);
+  }, []);
+  const closeOwnerContactModal = useCallback(() => {
+    setOwnerContactTarget(null);
+  }, []);
+
+  const saveOwnerContact = useCallback(
+    async (input: SaveOwnerContactInput): Promise<OwnerContact | null> => {
+      try {
+        const res = await fetch("/api/owners/contact", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(input),
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          toast.error(
+            errData.error ||
+              (lang === "mr"
+                ? "संपर्क तपशील जतन करता आले नाहीत"
+                : "Failed to save contact details")
+          );
+          return null;
+        }
+        const saved = await res.json();
+        const savedContact = saved.contact as OwnerContact;
+
+        setDataset((prev) => {
+          const nextUnits = prev.units.map((u) => {
+            let changed = false;
+            const nextOwners = u.owners.map((o) => {
+              const idMatch =
+                savedContact.owner_id && o.owner_id && o.owner_id === savedContact.owner_id;
+              const normMatch = o.name_norm === input.full_name_norm;
+              if (idMatch || normMatch) {
+                changed = true;
+                return {
+                  ...o,
+                  owner_id: savedContact.owner_id ?? o.owner_id ?? null,
+                  contact: savedContact,
+                };
+              }
+              return o;
+            });
+
+            if (!changed && u.primary_owner_norm === input.full_name_norm) {
+              return {
+                ...u,
+                owners: [
+                  {
+                    owner_id: savedContact.owner_id,
+                    name_mr: input.full_name_mr,
+                    name_norm: input.full_name_norm,
+                    role: "PRIMARY" as const,
+                    contact: savedContact,
+                  },
+                ],
+              };
+            }
+
+            return changed ? { ...u, owners: nextOwners } : u;
+          });
+
+          const nextAudit: AuditLogRecord = {
+            id: `audit-${Date.now()}`,
+            actor_email: "secretary@vakratundplaza.chs",
+            table_name: "owners",
+            record_id: savedContact.owner_id || input.full_name_norm,
+            action: "UPDATE",
+            old_data: null,
+            new_data: {
+              owner: input.full_name_mr,
+              phone: savedContact.phone,
+              city: savedContact.city,
+              pincode: savedContact.pincode,
+              persisted_to_supabase: Boolean(saved.persisted),
+            },
+            created_at: new Date().toISOString(),
+          };
+
+          return recomputeDataset(
+            prev,
+            nextUnits,
+            prev.payments,
+            prev.flags,
+            [nextAudit, ...prev.auditLogs],
+            prev.passbookAdjustments
+          );
+        });
+
+        toast.success(
+          lang === "mr"
+            ? `${input.full_name_mr}: संपर्क व पत्ता जतन झाला`
+            : `${input.full_name_mr}: contact & address saved`,
+          {
+            description: saved.persisted
+              ? lang === "mr"
+                ? "Supabase डेटाबेस आणि ऑडिट लॉगमध्ये जतन केले."
+                : "Saved to Supabase & audit log."
+              : lang === "mr"
+              ? "सत्र प्रिव्ह्यूमध्ये अद्यतनित (कायमस्वरूपी जतन करण्यासाठी Supabase कनेक्ट करा)."
+              : "Updated in live preview session (connect Supabase to persist permanently).",
+          }
+        );
+
+        return savedContact;
+      } catch {
+        toast.error(lang === "mr" ? "नेटवर्क त्रुटी" : "Network error");
+        return null;
+      }
+    },
+    [lang]
+  );
 
   const recordPayment = useCallback(
     async (input: NewPaymentInput): Promise<PaymentRecord | null> => {
@@ -437,6 +597,10 @@ export function AppStateProvider({
       paymentModalUnit,
       openPaymentModal,
       closePaymentModal,
+      ownerContactTarget,
+      openOwnerContactModal,
+      closeOwnerContactModal,
+      saveOwnerContact,
       recordPayment,
       toggleFlagResolved,
       addPassbookAdjustment,
@@ -463,6 +627,10 @@ export function AppStateProvider({
       paymentModalUnit,
       openPaymentModal,
       closePaymentModal,
+      ownerContactTarget,
+      openOwnerContactModal,
+      closeOwnerContactModal,
+      saveOwnerContact,
       recordPayment,
       toggleFlagResolved,
       addPassbookAdjustment,

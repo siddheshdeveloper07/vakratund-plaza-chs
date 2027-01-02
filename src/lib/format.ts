@@ -131,3 +131,64 @@ export function percent(part: number, total: number): number {
   if (!total) return 0;
   return Math.round((part / total) * 1000) / 10;
 }
+
+/** Format an owner's address into a clean single-line string */
+export function formatOwnerAddress(
+  contact?: {
+    address_line1?: string | null;
+    address_line2?: string | null;
+    city?: string | null;
+    state?: string | null;
+    pincode?: string | null;
+  } | null
+): string {
+  if (!contact) return "";
+  const cityState = [contact.city?.trim(), contact.state?.trim()].filter(Boolean).join(", ");
+  const cityPin = [cityState, contact.pincode?.trim()].filter(Boolean).join(" - ");
+  return [contact.address_line1?.trim(), contact.address_line2?.trim(), cityPin]
+    .filter(Boolean)
+    .join(", ");
+}
+
+/** Check whether an owner has any contact or address saved */
+export function hasOwnerContact(
+  contact?: {
+    phone?: string | null;
+    alternate_phone?: string | null;
+    whatsapp_number?: string | null;
+    email?: string | null;
+    address_line1?: string | null;
+    address_line2?: string | null;
+    city?: string | null;
+    pincode?: string | null;
+  } | null
+): boolean {
+  if (!contact) return false;
+  return Boolean(
+    contact.phone?.trim() ||
+      contact.alternate_phone?.trim() ||
+      contact.whatsapp_number?.trim() ||
+      contact.email?.trim() ||
+      contact.address_line1?.trim() ||
+      contact.address_line2?.trim() ||
+      contact.city?.trim() ||
+      contact.pincode?.trim()
+  );
+}
+
+/** Normalize an Indian mobile number for tel: or wa.me links */
+export function normalizeIndianPhoneForWhatsApp(phone?: string | null): string | null {
+  if (!phone) return null;
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length === 10) return `91${digits}`;
+  if (digits.length === 11 && digits.startsWith("0")) return `91${digits.slice(1)}`;
+  if (digits.length >= 11 && digits.length <= 15) return digits;
+  return null;
+}
+
+/** Build a direct WhatsApp URL pre-filled with a Marathi reminder */
+export function buildWhatsAppUrl(phone: string | null | undefined, message: string): string | null {
+  const digits = normalizeIndianPhoneForWhatsApp(phone);
+  if (!digits) return null;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+}

@@ -35,6 +35,7 @@ import { createClient, isSupabaseConfiguredClient } from "@/lib/supabase/client"
 import { CommandPalette } from "./command-palette";
 import { UnitDetailDrawer } from "./unit-detail-drawer";
 import { RecordPaymentModal } from "./record-payment-modal";
+import { EditOwnerContactModal } from "./edit-owner-contact-modal";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/primitives";
 
@@ -546,6 +547,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <CommandPalette />
       <UnitDetailDrawer />
       <RecordPaymentModal />
+      <EditOwnerContactModal />
     </div>
   );
 }

@@ -11,6 +11,11 @@ import {
   Copy,
   ExternalLink,
   IndianRupee,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Pencil,
+  Phone,
   Printer,
   Store,
   User,
@@ -18,7 +23,14 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAppState } from "@/components/providers/app-state-provider";
-import { buildUnitWhatsAppMessageMr, formatDate, formatINR } from "@/lib/format";
+import {
+  buildUnitWhatsAppMessageMr,
+  buildWhatsAppUrl,
+  formatDate,
+  formatINR,
+  formatOwnerAddress,
+  hasOwnerContact,
+} from "@/lib/format";
 import { Badge, Button, StatusBadge } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +42,7 @@ export function UnitDetailDrawer() {
     lang,
     t,
     openPaymentModal,
+    openOwnerContactModal,
     toggleFlagResolved,
   } = useAppState();
   const [copied, setCopied] = useState(false);
@@ -367,27 +380,127 @@ export function UnitDetailDrawer() {
                 </div>
               </div>
 
-              {/* Co-owners & Transfer History */}
+              {/* Co-owners, Contact & Address */}
               {unit.owners.length > 0 && (
                 <div>
                   <h3 className="mb-2 text-xs font-semibold text-[var(--text-secondary)]">
-                    {lang === "mr" ? "मालक / सह-मालक नोंद" : "Owner & Co-Owner Records"}
+                    {lang === "mr"
+                      ? "मालक / सह-मालक संपर्क व पत्ता"
+                      : "Owner Contact & Address"}
                   </h3>
-                  <div className="space-y-1.5">
-                    {unit.owners.map((o, i) => (
-                      <div
-                        key={`${o.name_norm}-${i}`}
-                        className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] px-3 py-2 text-xs"
-                      >
-                        <div className="flex items-center gap-2">
-                          <User className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-                          <span className="font-medium text-[var(--text-primary)]">{o.name_mr}</span>
+                  <div className="space-y-2">
+                    {unit.owners.map((o, i) => {
+                      const addr = formatOwnerAddress(o.contact);
+                      const saved = hasOwnerContact(o.contact);
+                      const waUrl = buildWhatsAppUrl(
+                        o.contact?.whatsapp_number || o.contact?.phone,
+                        buildUnitWhatsAppMessageMr(unit)
+                      );
+                      return (
+                        <div
+                          key={`${o.name_norm}-${i}`}
+                          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-xs space-y-2"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <User className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0" />
+                              <span className="font-semibold text-[var(--text-primary)] truncate">
+                                {o.name_mr}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <Badge tone={o.role === "PRIMARY" ? "brand" : "neutral"}>
+                                {o.role}
+                              </Badge>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  openOwnerContactModal({
+                                    owner_id: o.owner_id ?? null,
+                                    full_name_norm: o.name_norm,
+                                    full_name_mr: o.name_mr,
+                                    unit_code_norm: unit.unit_code_norm,
+                                    unit_labels_mr: [unit.unit_label_mr],
+                                    existingContact: o.contact ?? null,
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-1 text-[11px] font-medium hover:bg-[var(--bg-subtle)] cursor-pointer"
+                              >
+                                <Pencil className="h-3 w-3" />
+                                {saved
+                                  ? lang === "mr"
+                                    ? "संपादित करा"
+                                    : "Edit"
+                                  : lang === "mr"
+                                  ? "पत्ता जोडा"
+                                  : "Add"}
+                              </button>
+                            </div>
+                          </div>
+
+                          {saved ? (
+                            <div className="space-y-1.5 pt-1 border-t border-[var(--border-subtle)]">
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                {o.contact?.phone && (
+                                  <a
+                                    href={`tel:${o.contact.phone}`}
+                                    className="inline-flex items-center gap-1 font-semibold text-[var(--brand-primary)] hover:underline num-tabular"
+                                  >
+                                    <Phone className="h-3 w-3" />
+                                    {o.contact.phone}
+                                  </a>
+                                )}
+                                {o.contact?.alternate_phone && (
+                                  <a
+                                    href={`tel:${o.contact.alternate_phone}`}
+                                    className="text-[var(--text-secondary)] hover:underline num-tabular"
+                                  >
+                                    Alt: {o.contact.alternate_phone}
+                                  </a>
+                                )}
+                                {waUrl && (
+                                  <a
+                                    href={waUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 font-medium text-[var(--status-clear)] hover:underline"
+                                  >
+                                    <MessageCircle className="h-3 w-3" />
+                                    WhatsApp
+                                  </a>
+                                )}
+                                {o.contact?.email && (
+                                  <a
+                                    href={`mailto:${o.contact.email}`}
+                                    className="inline-flex items-center gap-1 text-[var(--text-secondary)] hover:underline"
+                                  >
+                                    <Mail className="h-3 w-3" />
+                                    {o.contact.email}
+                                  </a>
+                                )}
+                              </div>
+                              {addr && (
+                                <p className="flex items-start gap-1.5 text-[var(--text-secondary)] leading-relaxed">
+                                  <MapPin className="h-3 w-3 text-[var(--text-muted)] shrink-0 mt-0.5" />
+                                  <span>{addr}</span>
+                                </p>
+                              )}
+                              {o.contact?.notes && (
+                                <p className="text-[11px] text-[var(--text-muted)]">
+                                  {o.contact.notes}
+                                </p>
+                              )}
+                            </div>
+                          ) : (
+                            <p className="text-[11px] text-[var(--text-muted)]">
+                              {lang === "mr"
+                                ? "फोन नंबर व पत्ता अद्याप नोंदवलेला नाही."
+                                : "No phone number or address recorded yet."}
+                            </p>
+                          )}
                         </div>
-                        <Badge tone={o.role === "PRIMARY" ? "brand" : "neutral"}>
-                          {o.role}
-                        </Badge>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               )}
